@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#242128"/>
+      <stop offset="1" stop-color="#141216"/>
+    </linearGradient>
+    <linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="392" y1="96" x2="262" y2="358">
+      <stop offset="0" stop-color="#f4e9ff" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#c79cf2" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#e9d6ff" stop-opacity="0.95"/>
+    </linearGradient>
+    <radialGradient id="hot" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.2" stop-color="#f0dcff"/>
+      <stop offset="0.55" stop-color="#b98bea" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#b98bea" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="board" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#332c3d"/>
+      <stop offset="1" stop-color="#211c28"/>
+    </linearGradient>
+    <filter id="blur" x="-120%" y="-120%" width="340%" height="340%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="blurS" x="-120%" y="-120%" width="340%" height="340%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+
+  <!-- 底板 -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="16" y="16" width="480" height="480" rx="100" fill="none" stroke="#d9b9ff" stroke-opacity="0.13" stroke-width="3"/>
+
+  <!-- 工件板材（带轻微透视） -->
+  <path d="M70 346 L442 346 L410 412 L102 412 Z" fill="url(#board)" stroke="#d9b9ff" stroke-opacity="0.3" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M70 346 L442 346" stroke="#d9b9ff" stroke-opacity="0.6" stroke-width="3"/>
+
+  <!-- 已雕刻出的菱形图案（发光凹槽） -->
+  <g filter="url(#blurS)" opacity="0.8">
+    <path d="M262 358 L304 384 L262 410 L220 384 Z" fill="none" stroke="#b98bea" stroke-width="12" stroke-linejoin="round"/>
+  </g>
+  <path d="M262 358 L304 384 L262 410 L220 384 Z" fill="none" stroke="#e6ccff" stroke-width="5" stroke-linejoin="round" opacity="0.95"/>
+  <path d="M262 358 L304 384 L262 410 L220 384 Z" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" opacity="0.6"/>
+
+  <!-- 细激光束：斜向、锐利 -->
+  <g filter="url(#blur)" opacity="0.55">
+    <path d="M392 96 L262 358" stroke="#b98bea" stroke-width="16" stroke-linecap="round"/>
+  </g>
+  <path d="M392 96 L262 358" stroke="url(#beam)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M392 96 L262 358" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+
+  <!-- 出射聚焦镜 -->
+  <g transform="translate(392 96) rotate(-25)">
+    <rect x="-15" y="-10" width="30" height="20" rx="6" fill="#c9a4ef"/>
+    <rect x="-15" y="-10" width="30" height="7" rx="3.5" fill="#f0dcff" opacity="0.8"/>
+    <path d="M-9 10 L9 10 L5 19 L-5 19 Z" fill="#e9d6ff"/>
+  </g>
+
+  <!-- 落点：准星 + 火花（对准菱形顶点） -->
+  <circle cx="262" cy="358" r="58" fill="url(#hot)" filter="url(#blur)" opacity="0.8"/>
+  <circle cx="262" cy="358" r="30" fill="none" stroke="#e0c4ff" stroke-opacity="0.4" stroke-width="2"/>
+  <g stroke="#d9b9ff" stroke-width="2.5" stroke-linecap="round" opacity="0.6">
+    <path d="M262 314 L262 324"/><path d="M262 394 L262 404"/>
+    <path d="M220 358 L230 358"/><path d="M294 358 L304 358"/>
+  </g>
+  <g stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.9">
+    <path d="M248 330 L240 318"/><path d="M278 332 L288 320"/>
+    <path d="M244 348 L230 342"/>
+  </g>
+  <circle cx="262" cy="358" r="26" fill="url(#hot)"/>
+  <circle cx="262" cy="358" r="7" fill="#ffffff"/>
+
+  <!-- 四角对准标记 -->
+  <g stroke="#d9b9ff" stroke-width="5" stroke-linecap="round" opacity="0.45">
+    <path d="M104 128 L104 104 L128 104"/>
+    <path d="M384 104 L408 104 L408 128"/>
+    <path d="M104 384 L104 408 L128 408"/>
+    <path d="M384 408 L408 408 L408 384"/>
+  </g>
+</svg>

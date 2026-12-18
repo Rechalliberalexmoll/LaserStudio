@@ -1,0 +1,3727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LaserStudio · Engraver</title>
+<style>
+:root{
+  --r:14px;
+  /* 默认主题：暗紫（深灰底 + 紫色点缀，色板取自 gallery-collector / reference-gallery-collector） */
+  --bg:#1d1b1e; --panel:#211f22; --panel2:#2a272e; --line:#363438; --line2:#4a454e;
+  --txt:#e6e1e8; --muted:#a39ca8; --dim:#7a737f;
+  --cy:#d9b9ff; --cy2:#e6cfff; --accent-rgb:217,185,255; --accent2-rgb:230,207,255;
+  --on-accent:#2b1e3c; --accent-btn1:#d9b9ff; --accent-btn2:#b794f6; --accent-btn1h:#e6cfff; --accent-btn2h:#c4a4ff;
+  --lime:#7fd69a; --lime-rgb:127,214,154; --amber:#e6be8c; --amber-rgb:230,190,140; --red:#e68c8c; --red-rgb:230,140,140;
+  --violet:#b794f6;
+  --ok-txt:#a9ecbd; --warn-txt:#f0d2ac; --err-txt:#f3b3b3;
+  --inset:#1a181b; --track:#2a272e; --glass:rgba(29,27,30,.8); --header-bg:rgba(29,27,30,.86);
+  --tint1:rgba(255,255,255,.025); --tint2:rgba(255,255,255,.055);
+  --stage-shadow:inset 0 0 60px rgba(0,0,0,.5);
+  --lime-btn1:#8fe3a8; --lime-btn2:#5fbf7c; --on-lime:#0c1e13;
+  --cv-bg1:#171518; --cv-bg2:#121013; --cv-board:#151316;
+  --cv-glow:rgba(217,185,255,.10); --cv-grid1:rgba(205,195,215,.055); --cv-grid2:rgba(205,195,215,.13);
+  --cv-border:rgba(217,185,255,.42); --cv-tick:rgba(160,152,170,.9); --cv-accent:217,185,255; --cv-accent2:230,207,255;
+  --cv-handle-fill:#18161a; --cv-knob-fill:#1b1820; --cv-knob-dot:#f3e8ff; --cv-label-dim:rgba(165,158,170,.95);
+  --cv-ok:127,214,154; --cv-ok-text:#a9ecbd; --cv-off:rgba(125,138,156,.42);
+  --cv-laser-dot:#f1fffb; --cv-label-bg:rgba(29,27,30,.9);
+  color-scheme:dark;
+}
+html[data-theme="cyan"]{
+  /* 暗青（原界面） */
+  --bg:#070a0f; --panel:#0f151e; --panel2:#131b26; --line:#1e2a3a; --line2:#27364a;
+  --txt:#e6edf5; --muted:#8a99ad; --dim:#5c6a7d;
+  --cy:#22d3ee; --cy2:#67e8f9; --accent-rgb:34,211,238; --accent2-rgb:103,232,249;
+  --on-accent:#04151b; --accent-btn1:#22d3ee; --accent-btn2:#0ea5c4; --accent-btn1h:#46ddf5; --accent-btn2h:#10b3d4;
+  --lime:#a3e635; --lime-rgb:163,230,53; --amber:#fbbf24; --amber-rgb:251,191,36; --red:#f87171; --red-rgb:248,113,113;
+  --violet:#a78bfa;
+  --ok-txt:#d9f99d; --warn-txt:#fde68a; --err-txt:#fecaca;
+  --inset:#0a1018; --track:#182231; --glass:rgba(8,12,18,.78); --header-bg:rgba(10,14,20,.82);
+  --tint1:rgba(255,255,255,.025); --tint2:rgba(255,255,255,.055);
+  --stage-shadow:inset 0 0 60px rgba(0,0,0,.5);
+  --lime-btn1:#b6f24a; --lime-btn2:#84cc16; --on-lime:#0b1405;
+  --cv-bg1:#0a1119; --cv-bg2:#070b11; --cv-board:#0b131c;
+  --cv-glow:rgba(34,211,238,.12); --cv-grid1:rgba(148,180,220,.055); --cv-grid2:rgba(148,180,220,.13);
+  --cv-border:rgba(34,211,238,.4); --cv-tick:rgba(138,153,173,.85); --cv-accent:34,211,238; --cv-accent2:103,232,249;
+  --cv-handle-fill:#08121a; --cv-knob-fill:#0b1620; --cv-knob-dot:#a5f3fc; --cv-label-dim:rgba(138,153,173,.95);
+  --cv-ok:163,230,53; --cv-ok-text:#d9f99d; --cv-off:rgba(125,138,156,.42);
+  --cv-laser-dot:#eaffff; --cv-label-bg:rgba(8,14,22,.9);
+  color-scheme:dark;
+}
+html[data-theme="light"]{
+  /* 亮白 */
+  --bg:#f5f4f8; --panel:#ffffff; --panel2:#f1eef7; --line:#e3dfeb; --line2:#cdc6dc;
+  --txt:#221e2b; --muted:#5f586d; --dim:#8a8396;
+  --cy:#7c3aed; --cy2:#6d28d9; --accent-rgb:124,58,237; --accent2-rgb:109,40,217;
+  --on-accent:#ffffff; --accent-btn1:#8b5cf6; --accent-btn2:#7c3aed; --accent-btn1h:#9b74f8; --accent-btn2h:#8b5cf6;
+  --lime:#16a34a; --lime-rgb:22,163,74; --amber:#d97706; --amber-rgb:217,119,6; --red:#dc2626; --red-rgb:220,38,38;
+  --violet:#7c3aed;
+  --ok-txt:#15803d; --warn-txt:#b45309; --err-txt:#b91c1c;
+  --inset:#f5f3fa; --track:#e6e2ef; --glass:rgba(255,255,255,.88); --header-bg:rgba(255,255,255,.9);
+  --tint1:rgba(30,15,60,.025); --tint2:rgba(30,15,60,.06);
+  --stage-shadow:inset 0 0 40px rgba(70,50,120,.06);
+  --lime-btn1:#4ade80; --lime-btn2:#16a34a; --on-lime:#ffffff;
+  --cv-bg1:#f2f0f7; --cv-bg2:#e9e6f1; --cv-board:#fcfbff;
+  --cv-glow:rgba(124,58,237,.09); --cv-grid1:rgba(70,55,110,.07); --cv-grid2:rgba(70,55,110,.14);
+  --cv-border:rgba(124,58,237,.45); --cv-tick:rgba(95,88,109,.85); --cv-accent:124,58,237; --cv-accent2:109,40,217;
+  --cv-handle-fill:#ffffff; --cv-knob-fill:#ffffff; --cv-knob-dot:#7c3aed; --cv-label-dim:rgba(85,78,100,.95);
+  --cv-ok:22,163,74; --cv-ok-text:#15803d; --cv-off:rgba(130,130,150,.5);
+  --cv-laser-dot:#7c3aed; --cv-label-bg:rgba(255,255,255,.94);
+  color-scheme:light;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0; background:
+    radial-gradient(1000px 600px at 20% -10%, rgba(var(--accent-rgb),.07), transparent 60%),
+    radial-gradient(800px 500px at 100% 110%, rgba(var(--accent2-rgb),.06), transparent 60%),
+    var(--bg);
+  color:var(--txt); font:14px/1.45 ui-sans-serif,"Segoe UI","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  overflow:hidden;
+}
+.mono{font-family:ui-monospace,"Cascadia Code","JetBrains Mono",Consolas,monospace; font-variant-numeric:tabular-nums}
+button{font:inherit; color:inherit; cursor:pointer; border:0; background:none}
+input,select{font:inherit; color:inherit}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--track);border-radius:8px}
+
+/* ── header ── */
+header{
+  height:56px; display:flex; align-items:center; gap:14px; padding:0 16px;
+  border-bottom:1px solid var(--line); background:var(--header-bg); backdrop-filter:blur(12px);
+  position:relative; z-index:10;
+}
+.brand{display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.02em; font-size:15px}
+.brand .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--cy),var(--violet) 85%);display:grid;place-items:center;box-shadow:0 0 18px rgba(var(--accent-rgb),.35);color:var(--on-accent)}
+.brand .mark svg{width:16px;height:16px}
+.brand small{font-weight:500;color:var(--dim);letter-spacing:.12em;font-size:10px;margin-left:2px}
+.filepill{margin-left:8px;display:flex;align-items:center;gap:8px;min-width:0;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font-size:12.5px;max-width:38vw}
+.filepill b{color:var(--txt);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filepill .dot{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px var(--lime)}
+header .sp{flex:1}
+.conn{display:flex;align-items:center;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:12px;color:var(--muted);white-space:nowrap}
+.chip .led{width:8px;height:8px;border-radius:50%;background:var(--dim);transition:.2s}
+.chip.ok .led{background:var(--lime);box-shadow:0 0 10px var(--lime)}
+.chip.ok{color:var(--ok-txt);border-color:rgba(var(--lime-rgb),.35)}
+.chip.warn .led{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.chip.warn{color:var(--warn-txt);border-color:rgba(var(--amber-rgb),.3)}
+.chip.err .led{background:var(--red);box-shadow:0 0 10px var(--red)}
+.chip.err{color:var(--err-txt);border-color:rgba(var(--red-rgb),.35)}
+select.port{height:32px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 28px 0 10px;color:var(--txt);font-size:12.5px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 14px) 14px,calc(100% - 9px) 14px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:32px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-size:12.5px;font-weight:500;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--line2);background:var(--panel2)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn svg{width:14px;height:14px;flex:none}
+.btn.primary{background:linear-gradient(180deg,var(--accent-btn1),var(--accent-btn2));border-color:transparent;color:var(--on-accent);font-weight:700;box-shadow:0 6px 18px -6px rgba(var(--accent-rgb),.55)}
+.btn.primary:hover{background:linear-gradient(180deg,var(--accent-btn1h),var(--accent-btn2h))}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--err-txt);border-color:rgba(var(--red-rgb),.35);background:rgba(var(--red-rgb),.08)}
+.btn.danger:hover{background:rgba(var(--red-rgb),.16)}
+.btn.lime{color:var(--on-lime);background:linear-gradient(180deg,var(--lime-btn1),var(--lime-btn2));border-color:transparent;font-weight:700}
+.btn.lg{height:44px;border-radius:12px;font-size:14px;padding:0 18px}
+.btn.sm{height:28px;padding:0 10px;font-size:12px}
+
+/* ── 手机控制弹窗 ── */
+.modal{position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.55); display:none; align-items:center; justify-content:center; padding:16px}
+.modal.show{display:flex}
+.modal-card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; width:min(480px,100%); max-height:84vh; overflow:auto; box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.modal-card h3{margin:0 0 8px; font-size:13px; letter-spacing:.08em; color:var(--txt); font-weight:600}
+.remote-list{display:flex; flex-direction:column; gap:10px; margin-top:10px}
+.remote-item{display:flex; gap:12px; align-items:center; border:1px solid var(--line); border-radius:10px; padding:10px; background:var(--tint1)}
+.remote-item img{width:128px; height:128px; border-radius:8px; background:#fff; padding:4px; flex:none; image-rendering:pixelated}
+.remote-item .info{flex:1; min-width:0}
+.remote-item .url{font-size:14px; font-weight:600; word-break:break-all; color:var(--cy2)}
+.remote-item .copied{font-size:11px; color:var(--lime); margin-left:6px; opacity:0; transition:.2s}
+.remote-item .copied.show{opacity:1}
+.modal-actions{display:flex; justify-content:flex-end; margin-top:12px; gap:8px}
+.job-summary{background:var(--inset); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:12px; line-height:1.9; margin:10px 0 12px}
+.job-summary b{color:var(--accent); font-weight:600}
+.job-check{display:flex; align-items:flex-start; gap:8px; font-size:12px; color:var(--txt); margin:8px 0; line-height:1.5; cursor:pointer}
+.job-check input{margin-top:2px; accent-color:var(--accent)}
+/* ── layout ── */
+main{display:grid; grid-template-columns:520px minmax(0,1fr) 500px; gap:10px; padding:10px 12px 12px; height:calc(100vh - 56px)}
+.col{display:flex; flex-direction:column; gap:10px; min-height:0; overflow:auto; padding-right:2px}
+/* 左侧双列：导入+图层 | 图形调整+图形处理；右侧双列：加工参数+设备 | 加工控制+实时状态+预览+点动，各自独立滚动 */
+.col.left, .col.right{display:grid; grid-template-columns:1fr 1fr; gap:10px; overflow:hidden; padding-right:0}
+.subcol{display:flex; flex-direction:column; gap:10px; min-height:0; overflow:auto; padding-right:2px}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:14px; position:relative; box-shadow:0 1px 0 rgba(var(--accent-rgb),.03) inset}
+.card h3{margin:0 0 12px; font-size:11px; letter-spacing:.14em; color:var(--dim); font-weight:600; text-transform:uppercase; display:flex; align-items:center; gap:8px}
+.card h3::after{content:""; flex:1; height:1px; background:var(--line)}
+
+/* drop / import */
+.drop{border:1.5px dashed var(--line2); border-radius:12px; padding:16px 12px; text-align:center; transition:.15s; background:rgba(var(--accent-rgb),.03)}
+.drop.over{border-color:var(--cy); background:rgba(var(--accent-rgb),.08)}
+.drop .big{font-size:13px; font-weight:600}
+.drop .sub{font-size:11.5px; color:var(--muted); margin-top:3px}
+.drop .row{display:flex; gap:8px; justify-content:center; margin-top:11px}
+.info-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px}
+.kv{background:var(--tint1); border:1px solid var(--line); border-radius:10px; padding:8px 10px}
+.kv .k{font-size:10.5px; color:var(--dim); letter-spacing:.06em}
+.kv .v{font-size:14px; font-weight:600; margin-top:2px}
+.kv .v small{font-weight:500; color:var(--muted); font-size:10.5px; margin-left:2px}
+.field{display:flex; align-items:center; justify-content:space-between; margin:10px 0 6px; font-size:12.5px}
+.field .val{color:var(--cy2); font-weight:600; font-size:12px}
+input[type=range]{width:100%; appearance:none; height:4px; border-radius:4px; background:var(--track); outline:none; margin:6px 0 2px}
+input[type=range]::-webkit-slider-thumb{appearance:none; width:15px; height:15px; border-radius:50%; background:linear-gradient(180deg,var(--accent-btn1),var(--accent-btn2)); border:2px solid var(--bg); box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.hint{font-size:11.5px; color:var(--dim); line-height:1.5; margin-top:8px}
+
+/* ── canvas ── */
+.stage{position:relative; flex:1; min-height:0; border:1px solid var(--line); border-radius:var(--r); overflow:hidden; background:var(--bg);
+  box-shadow:var(--stage-shadow)}
+.stage canvas{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none}
+/* 主题切换 */
+.theme-sw{display:flex; align-items:center; gap:2px; padding:3px; border-radius:10px; border:1px solid var(--line); background:var(--panel); flex:none}
+.theme-sw button{display:inline-flex; align-items:center; gap:5px; height:24px; padding:0 8px; border-radius:7px; font-size:11px; color:var(--muted); transition:.15s}
+.theme-sw button:hover{color:var(--txt); background:var(--panel2)}
+.theme-sw button.on{background:rgba(var(--accent-rgb),.16); color:var(--cy2); font-weight:600}
+.theme-sw button i{width:8px; height:8px; border-radius:50%; display:inline-block; box-shadow:0 0 5px currentColor}
+.theme-sw button[data-theme="violet"] i{background:#d9b9ff; color:#d9b9ff}
+.theme-sw button[data-theme="cyan"] i{background:var(--cy); color:var(--cy)}
+.theme-sw button[data-theme="light"] i{background:#f4f2f8; color:#d9d4e0; box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.stage .tag{position:absolute; top:12px; left:12px; display:flex; gap:8px; flex-wrap:wrap; pointer-events:none}
+.stage .tag span{background:var(--glass); border:1px solid var(--line); backdrop-filter:blur(8px); border-radius:8px; padding:5px 9px; font-size:11px; color:var(--muted)}
+.stage .tag b{color:var(--txt); font-weight:600}
+.stage .tools{position:absolute; top:10px; right:10px; display:flex; gap:6px}
+.iconbtn{width:32px; height:32px; border-radius:9px; border:1px solid var(--line); background:var(--glass); backdrop-filter:blur(8px); display:grid; place-items:center; color:var(--muted)}
+.iconbtn:hover{color:var(--txt); border-color:var(--line2)}
+.iconbtn svg{width:15px; height:15px}
+.stage .foot{position:absolute; left:12px; bottom:12px; right:12px; display:flex; justify-content:space-between; gap:10px; pointer-events:none}
+.readout{display:inline-flex; gap:14px; align-items:center; background:var(--glass); border:1px solid var(--line); backdrop-filter:blur(8px); border-radius:10px; padding:7px 12px; font-size:12px}
+.readout i{font-style:normal; color:var(--dim); margin-right:5px}
+.readout b{color:var(--cy2); font-weight:600}
+.legend{display:inline-flex; gap:12px; align-items:center; background:var(--glass); border:1px solid var(--line); backdrop-filter:blur(8px); border-radius:10px; padding:7px 12px; font-size:11px; color:var(--muted)}
+.legend .trail-tog{cursor:pointer; user-select:none; display:inline-flex; align-items:center; gap:5px; opacity:.5; transition:.15s}
+.legend .trail-tog:hover{opacity:.85}
+.legend .trail-tog.on{opacity:1; color:var(--cy2)}
+.legend .trail-tog i{width:8px; height:8px; border-radius:50%; border:1.5px solid currentColor; border-top:1.5px solid currentColor; display:inline-block; flex:none}
+.legend .trail-tog.on i{background:currentColor; box-shadow:0 0 6px currentColor}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.legend i{width:14px; height:0; border-top:2px dashed var(--cy); display:inline-block}
+
+/* ── right panel ── */
+.state-row{display:flex; align-items:center; gap:10px; margin-bottom:12px}
+.state-badge{display:inline-flex; align-items:center; gap:8px; padding:6px 11px; border-radius:9px; font-size:12.5px; font-weight:600; background:rgba(var(--lime-rgb),.09); color:var(--ok-txt); border:1px solid rgba(var(--lime-rgb),.25)}
+.state-badge .d{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px var(--lime)}
+.state-badge.idle{background:var(--tint1); color:var(--muted); border-color:var(--line)}
+.state-badge.idle .d{background:var(--dim); box-shadow:none}
+.state-badge.busy{background:rgba(var(--accent-rgb),.1); color:var(--cy2); border-color:rgba(var(--accent-rgb),.3)}
+.state-badge.busy .d{background:var(--cy); box-shadow:0 0 8px var(--cy); animation:pulse 1s infinite}
+.state-badge.warn{background:rgba(var(--amber-rgb),.1); color:var(--warn-txt); border-color:rgba(var(--amber-rgb),.3)}
+.state-badge.warn .d{background:var(--amber); box-shadow:0 0 8px var(--amber)}
+@keyframes pulse{50%{opacity:.35}}
+.dro{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.dro .box{background:var(--inset); border:1px solid var(--line); border-radius:12px; padding:10px 12px; min-width:0}
+.dro .lab{font-size:10.5px; color:var(--dim); letter-spacing:.1em}
+.dro .num{font-size:18px; font-weight:700; color:var(--cy2); letter-spacing:.01em; line-height:1.35; white-space:nowrap}
+.dro .num small{font-size:10px; color:var(--muted); font-weight:500; margin-left:3px}
+.prog{height:6px; border-radius:6px; background:var(--track); overflow:hidden; margin-top:12px}
+.prog i{display:block; height:100%; width:0%; border-radius:6px; background:linear-gradient(90deg,var(--cy),var(--lime)); transition:width .25s}
+.prog-row{display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:6px}
+.meta{display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; margin-top:12px; font-size:11.5px}
+.meta div{display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dashed var(--tint2)}
+.meta span{color:var(--dim)}
+.meta b{font-weight:600; color:var(--muted)}
+
+.actions{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.actions .full{grid-column:1/-1}
+.jog{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px; width:178px; margin-left:auto; margin-right:auto}
+.jog button{height:44px; border-radius:10px; border:1px solid var(--line); background:var(--panel2); font-size:16px; color:var(--muted); display:grid; place-items:center}
+.jog button:hover{color:var(--txt); border-color:var(--cy); background:rgba(var(--accent-rgb),.08)}
+.jog button:disabled{opacity:.35}
+.jog .mid{background:transparent; border-color:transparent; font-size:11px; color:var(--dim); pointer-events:none}
+.jog-row{display:flex; align-items:center; justify-content:space-between; margin-top:12px; font-size:12px; color:var(--muted)}
+.stepsel{display:flex; gap:4px}
+.stepsel button{height:26px; padding:0 9px; border-radius:7px; border:1px solid var(--line); font-size:11.5px; color:var(--muted); background:var(--panel)}
+.stepsel button.on{background:rgba(var(--accent-rgb),.14); color:var(--cy2); border-color:rgba(var(--accent-rgb),.4)}
+/* 图层/部件 */
+.layer{border:1px solid var(--line); border-radius:10px; padding:8px; margin-bottom:8px; background:var(--tint1); transition:.15s}
+.layer.active{border-color:rgba(var(--accent-rgb),.55); background:rgba(var(--accent-rgb),.045)}
+.layer.off .layer-head .lname{color:var(--dim); text-decoration:line-through}
+.layer-head{display:flex; align-items:center; gap:6px; min-width:0}
+.layer-head input[type=checkbox]{width:15px; height:15px; accent-color:var(--cy); flex:none; margin:0}
+.lname{flex:1; min-width:0; font-size:12px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer}
+.lmeta{font-size:10.5px; color:var(--muted); flex:none}
+.del{width:20px; height:20px; border-radius:6px; color:var(--dim); font-size:15px; line-height:1; flex:none; display:grid; place-items:center}
+.del:hover{color:var(--err-txt); background:rgba(var(--red-rgb),.12)}
+.dup{width:20px; height:20px; border-radius:6px; color:var(--dim); flex:none; display:grid; place-items:center}
+.dup:hover{color:var(--cy2); background:rgba(var(--accent-rgb),.12)}
+.dup svg{width:12px; height:12px}
+.fold{width:18px; height:18px; border-radius:6px; color:var(--dim); flex:none; display:grid; place-items:center; margin-left:-2px}
+.fold:hover{color:var(--cy2); background:rgba(var(--accent-rgb),.12)}
+.fold svg{width:11px; height:11px; transition:transform .15s}
+.layer.collapsed .fold svg{transform:rotate(-90deg)}
+.layer.collapsed .parts{display:none}
+.layer.collapsed{padding-bottom:6px}
+.parts{margin-top:6px; padding-left:2px}
+.part{border-top:1px dashed var(--tint2); padding:4px 0 2px}
+.part.off .ptxt{color:var(--dim)}
+.part-head{display:flex; align-items:center; gap:6px; font-size:11.5px}
+.part-head input[type=checkbox], .leaf input[type=checkbox]{width:13px; height:13px; accent-color:var(--cy); margin:0; flex:none}
+.pdot{width:8px; height:8px; border-radius:50%; flex:none; box-shadow:0 0 6px currentColor}
+.ptxt{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.pmeta{color:var(--dim); font-size:10px; flex:none}
+.lnk{font-size:10.5px; color:var(--cy2); padding:1px 4px; border-radius:5px; flex:none}
+.lnk:hover{background:rgba(var(--accent-rgb),.1)}
+.leaves{margin:2px 0 2px 16px; padding-left:8px; border-left:1px solid var(--line)}
+.leaf{display:flex; align-items:center; gap:6px; font-size:11px; padding:3px 0; color:var(--muted); cursor:pointer}
+.leaf input{width:12px!important; height:12px!important}
+.leaf .pdot{width:6px; height:6px}
+.leaf .ptxt.solid{color:var(--cy); font-weight:600}
+.legend b.solid{width:10px; height:10px; border-radius:2px; background:var(--cy); opacity:.55; display:inline-block}
+.empty-layers{font-size:11.5px; color:var(--dim); padding:8px 2px}
+.layer-actions{display:flex; gap:6px; margin-top:4px}
+.layer-actions .btn{flex:1}
+.preset-row{display:flex; align-items:center; gap:6px; margin:0 0 10px}
+.preset-sel{flex:1; min-width:0; height:30px; border-radius:8px; border:1px solid var(--line); background:var(--inset); color:var(--txt); padding:0 8px; font-size:12px; outline:none}
+.preset-sel:focus{border-color:rgba(var(--accent-rgb),.55)}
+.save-row{display:none; gap:6px; margin:0 0 10px}
+.save-row.show{display:flex}
+.save-row input{flex:1; min-width:0; height:30px; border-radius:8px; border:1px solid var(--line); background:var(--inset); color:var(--txt); padding:0 8px; font-size:12px; outline:none}
+.save-row input:focus{border-color:rgba(var(--accent-rgb),.55)}
+.adj-row{display:flex; align-items:center; gap:8px; margin-top:8px; font-size:11.5px; color:var(--muted)}
+.adj-row label{display:flex; align-items:center; gap:6px; flex:1; min-width:0; justify-content:space-between; white-space:nowrap}
+.num-in{width:100%; min-width:0; height:30px; border-radius:8px; border:1px solid var(--line); background:var(--inset); padding:0 6px; text-align:right; font-size:12.5px; color:var(--txt); outline:none; -moz-appearance:textfield}
+.num-in::-webkit-inner-spin-button,.num-in::-webkit-outer-spin-button{-webkit-appearance:none; margin:0}
+.num-in:focus{border-color:rgba(var(--accent-rgb),.55)}
+.img-ctl textarea{width:100%; min-height:72px; border-radius:8px; border:1px solid var(--line); background:var(--inset); color:var(--txt); padding:8px 10px; font-size:13px; line-height:1.45; outline:none; resize:vertical; font-family:inherit}
+.img-ctl textarea:focus{border-color:rgba(var(--accent-rgb),.55)}
+.img-ctl select.preset-sel{width:100%}
+.lock-row{display:flex; margin-top:8px}
+.lockbtn{height:30px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--muted); font-size:10.5px; padding:0 12px; white-space:nowrap; flex:none}
+.lockbtn.on{color:var(--cy2); border-color:rgba(var(--accent-rgb),.45); background:rgba(var(--accent-rgb),.08)}
+.rot-row{display:flex; align-items:center; gap:6px; margin:4px 0 2px}
+.rot-row input[type=range]{flex:1; margin:0}
+.adj-btns{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:10px}
+.adj-btns .btn.on{color:var(--cy2); border-color:rgba(var(--accent-rgb),.45); background:rgba(var(--accent-rgb),.08)}
+.conn-card .line{display:flex; gap:6px; align-items:center}
+.conn-card select{flex:1; min-width:0}
+.mobile-only{display:none}
+
+/* ── 图片转轮廓工作台 ── */
+.drop-main{min-height:64px}
+.drop-main .big{font-size:13px}
+.drop-btns{display:flex; gap:6px; justify-content:center; flex-wrap:wrap}
+.btn.ghost{background:transparent}
+.img-modal .modal-card{width:min(940px,100%); max-height:92vh}
+.img-top{display:flex; gap:8px; align-items:center; margin:0 0 10px; flex-wrap:wrap}
+.img-top .fname{font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:46vw}
+.img-grid{display:grid; grid-template-columns:minmax(0,1.35fr) minmax(250px,.9fr); gap:14px}
+.img-view{position:relative; border:1px solid var(--line); border-radius:12px; background:var(--inset); overflow:hidden; min-height:280px; display:grid; place-items:center}
+.img-view canvas{max-width:100%; max-height:56vh; display:block; image-rendering:auto}
+.img-tabs{position:absolute; top:8px; left:8px; display:flex; gap:4px; z-index:2}
+.img-tabs button{height:28px; padding:0 10px; border-radius:8px; border:1px solid var(--line); background:var(--glass); backdrop-filter:blur(8px); color:var(--dim); font-size:11px}
+.img-tabs button.on{color:var(--cy2); border-color:rgba(var(--accent-rgb),.5); background:rgba(var(--accent-rgb),.14)}
+.img-stat{position:absolute; bottom:8px; left:8px; font-size:10.5px; color:var(--muted); background:var(--glass); border:1px solid var(--line); border-radius:8px; padding:5px 9px; backdrop-filter:blur(8px)}
+.img-ctl{min-width:0}
+.img-ctl .grp{border:1px solid var(--line); border-radius:11px; padding:10px; margin-bottom:9px; background:var(--tint1)}
+.img-ctl .grp h4{margin:0 0 8px; font-size:10.5px; letter-spacing:.1em; color:var(--dim); text-transform:uppercase; font-weight:600}
+.seg{display:flex; gap:4px; flex-wrap:wrap}
+.seg button{height:30px; padding:0 9px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--muted); font-size:11.5px}
+.seg button.on{color:var(--cy2); border-color:rgba(var(--accent-rgb),.5); background:rgba(var(--accent-rgb),.14)}
+.img-ctl .row{display:flex; align-items:center; gap:8px; margin:7px 0}
+.img-ctl .row label{font-size:11.5px; color:var(--muted); flex:none; min-width:62px}
+.img-ctl .row input[type=range]{flex:1; min-width:0; margin:0}
+.img-ctl .row .rv{font-size:11px; color:var(--txt); min-width:38px; text-align:right}
+.img-ctl .row input[type=checkbox]{accent-color:var(--cy)}
+.img-ctl .num-in{width:78px}
+.img-actions{display:flex; gap:8px; justify-content:flex-end; margin-top:12px; flex-wrap:wrap}
+@media (max-width: 760px){
+  .img-grid{grid-template-columns:1fr; gap:10px}
+  .img-view{min-height:200px}
+  .img-view canvas{max-height:38vh}
+  .img-modal .modal-card{padding:12px}
+}
+
+/* demo ribbon */
+.demo-bar{position:absolute; bottom:12px; left:50%; transform:translateX(-50%); z-index:5; display:none; align-items:center; gap:8px; padding:6px 12px; border-radius:999px; background:rgba(var(--amber-rgb),.1); border:1px solid rgba(var(--amber-rgb),.3); color:var(--warn-txt); font-size:11.5px; backdrop-filter:blur(8px); white-space:nowrap}
+.demo .demo-bar{display:flex}
+.demo .chip.demo-chip{display:inline-flex}
+
+@media (max-width: 1100px){
+  .filepill{display:none}
+  main{grid-template-columns:440px minmax(0,1fr) 420px}
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 760px){
+  body{overflow:auto}
+  header{height:auto; min-height:52px; padding:8px 12px; flex-wrap:wrap; gap:8px 8px}
+  header .sp{display:none}
+  .brand{font-size:14px; gap:8px}
+  .brand .mark{width:24px;height:24px}
+  .brand small{display:none}
+  .theme-sw{margin-left:auto; padding:2px}
+  .theme-sw button{padding:0 6px; gap:4px; font-size:10.5px; height:24px}
+  .conn{flex:1 1 100%; margin-left:0}
+  .conn .port{height:34px; flex:1}
+  .conn .btn{height:34px; flex:none}
+  .conn .chip{display:none}
+  .conn .chip.demo-chip{display:none}
+  main{display:flex; flex-direction:column; height:auto; padding:8px; gap:8px}
+  .col{overflow:visible}
+  .col.left, .col.right{display:flex; flex-direction:column; overflow:visible; gap:8px}
+  .subcol{overflow:visible}
+  .col.center{order:-1}
+  .stage{height:44vh; min-height:300px; flex:none}
+  .legend{display:none}
+  .mobile-only{display:block}
+  .jog{width:100%; max-width:260px}
+  .jog button{height:52px}
+  .btn.lg{height:48px}
+  .card{padding:12px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v6M12 22v-4M2 12h6M22 12h-4M5 5l4 4M19 19l-4-4M19 5l-4 4M5 19l4-4"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg></div>
+    LaserStudio <small>ENGRAVER</small>
+  </div>
+  <div class="filepill"><span class="dot"></span><span id="fileName"><b>未导入图形</b></span></div>
+  <div class="sp"></div>
+  <button class="btn ghost" id="btnRemote" style="display:none" title="手机扫码 / 局域网访问"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg>手机控制</button>
+  <div class="theme-sw" id="themeSw" title="界面主题">
+    <button data-theme="violet" title="暗紫（默认）"><i></i>紫</button>
+    <button data-theme="cyan" title="暗青"><i></i>青</button>
+    <button data-theme="light" title="亮白"><i></i>白</button>
+  </div>
+  <div class="conn">
+    <span class="chip demo-chip" id="modeChip"><span class="led"></span><span id="modeText">演示模拟器</span></span>
+    <select class="port" id="portSel" title="串口"></select>
+    <button class="btn primary" id="btnConnect"><span>连接</span></button>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT -->
+  <div class="col left">
+   <div class="subcol">
+    <div class="card">
+      <h3>导入图形</h3>
+      <div class="drop drop-main" id="drop">
+        <div class="big">拍照 / 图片 直接转雕刻轮廓</div>
+        <div class="sub">拖入图片转轮廓；Ctrl+V 粘贴截图；可输入 MiSans 文本；SVG / DXF 仍可导入</div>
+        <div class="row drop-btns">
+          <button class="btn primary sm" id="btnPickImg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.6"/><path d="M5 18l5-5 3 3 3-4 3 6"/></svg>导入图片</button>
+          <button class="btn sm ghost" id="btnPickText" title="输入文字，生成 MiSans 矢量轮廓"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6h14M12 6v13M8 19h8"/></svg>输入文本</button>
+          <button class="btn sm ghost" id="btnPickVec" title="SVG / DXF 矢量文件">SVG / DXF</button>
+          <button class="btn sm ghost" id="btnOpenProj" title="打开已保存的项目文件（*.lzp）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>打开项目</button>
+          <button class="btn sm ghost" id="btnSaveProj" title="把当前所有图层保存为项目文件（*.lzp）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>保存项目</button>
+        </div>
+        <input type="file" id="imgInput" accept="image/*" hidden>
+        <input type="file" id="fileInput" accept=".svg,.dxf,image/svg+xml" hidden>
+        <input type="file" id="projInput" accept=".lzp" hidden>
+      </div>
+      <div class="info-grid">
+        <div class="kv"><div class="k">图案尺寸</div><div class="v mono"><span id="iW">–</span><small>mm</small></div></div>
+        <div class="kv"><div class="k">图案尺寸</div><div class="v mono"><span id="iH">–</span><small>mm</small></div></div>
+        <div class="kv"><div class="k">设备像素</div><div class="v mono"><span id="iPx">–</span></div></div>
+        <div class="kv"><div class="k">部件 / 轮廓</div><div class="v mono" style="font-size:11.5px"><span id="iPaths">–</span></div></div>
+      </div>
+      <div class="hint">包络范围：<span class="mono" id="iBox">X – · Y –</span><br><b>SVG/DXF 按原始毫米尺寸 1:1 导入，不缩放</b>，仅居中；图片自动适配。</div>
+    </div>
+
+
+
+    <div class="card">
+      <h3>图层 / 部件 <span id="layerCount" class="mono" style="margin-left:auto; letter-spacing:0; text-transform:none; color:var(--dim); font-weight:500"></span></h3>
+      <div id="layerList"></div>
+      <div class="layer-actions">
+        <button class="btn sm" id="btnAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>追加图层</button>
+        <button class="btn sm" id="btnClearLayers">清空全部</button>
+      </div>
+      <div class="hint">每个导入文件是一层，层内按<b>连续路径</b>自动分部件组并上色。<br><b style="color:var(--cy2)">彩色</b> = 会参与预览/雕刻，<b style="color:var(--dim)">灰色虚线</b> = 不参与。<br><b style="color:var(--cy)">◆ 实色</b> = 整块填充出光（画布上是半透明色块）；<b>○ 轮廓</b> = 只沿线条描边。<br>点“解包”可展开到单条轮廓，自由勾选组合；点层名可切换正在调整的图层；点 ▾ 折叠部件列表。</div>
+    </div>
+   </div>
+
+   <div class="subcol">
+    <div class="card">
+      <h3>图形调整</h3>
+      <div class="adj-row">
+        <label>宽 <input id="inW" class="num-in mono" type="number" step="0.1" min="1" max="300"> mm</label>
+        <label>高 <input id="inH" class="num-in mono" type="number" step="0.1" min="1" max="300"> mm</label>
+      </div>
+      <div class="lock-row"><button class="lockbtn on" id="btnLock" title="切换等比/自由拉伸">锁定比例</button></div>
+      <div class="field" style="margin-top:10px"><span>旋转</span><span class="val mono" id="vRot">0°</span></div>
+      <div class="rot-row">
+        <button class="btn sm" id="btnRotL" title="逆时针 90°">-90°</button>
+        <input type="range" id="inRotRange" min="0" max="360" step="1" value="0">
+        <button class="btn sm" id="btnRotR" title="顺时针 90°">+90°</button>
+      </div>
+      <div class="adj-row">
+        <label>中心 X <input id="inCx" class="num-in mono" type="number" step="0.5" min="0" max="80"> mm</label>
+        <label>中心 Y <input id="inCy" class="num-in mono" type="number" step="0.5" min="0" max="76"> mm</label>
+      </div>
+      <div class="adj-btns">
+        <button class="btn sm" id="btnCenter">居中</button>
+        <button class="btn sm" id="btnFlipH">水平镜像</button>
+        <button class="btn sm" id="btnFlipV">垂直镜像</button>
+        <button class="btn sm" id="btnResetArt">重置适配</button>
+      </div>
+      <div class="hint">画布上可直接<b>拖动</b>图形；拖四角手柄<b>等比缩放</b>；拖顶部圆点<b>旋转</b>。调整会停止正在跑的轮廓预览，改完重新点“开始轮廓预览”。</div>
+    </div>
+
+    <!-- 图形处理 / 路径处理 -->
+    <div class="card">
+      <h3>图形处理</h3>
+      <div class="seg" id="pathProcSeg" style="margin-bottom:8px">
+        <button data-pp="keep" class="on" title="不做处理，保持当前几何">原样</button>
+        <button data-pp="edge" title="去掉填充，只保留外轮廓线">仅保留边缘</button>
+        <button data-pp="hatch" title="斜纹线填充实色区域">斜纹填充</button>
+        <button data-pp="dots" title="点阵填充实色区域">点状填充</button>
+      </div>
+      <div class="row"><label>斜纹角度</label><input type="range" id="ppAngle" min="0" max="180" step="5" value="45"><span class="rv mono" id="ppAngleV">45</span></div>
+      <div class="row"><label>填充间距</label><input type="range" id="ppSpace" min="0.3" max="8" step="0.1" value="1.5"><span class="rv mono" id="ppSpaceV">1.5</span></div>
+      <div class="row"><label>简化容差</label><input type="range" id="ppSimplify" min="0" max="2" step="0.05" value="0"><span class="rv mono" id="ppSimplifyV">0</span></div>
+      <div class="row"><label>平滑轮次</label><input type="range" id="ppSmooth" min="0" max="5" step="1" value="0"><span class="rv mono" id="ppSmoothV">0</span></div>
+      <div class="adj-btns" style="margin-top:10px">
+        <button class="btn primary sm" id="ppApply">应用到图层</button>
+        <button class="btn sm" id="ppRestore">还原</button>
+      </div>
+      <div class="hint">对<b>当前选中图层</b>的几何做处理：<b>仅边缘</b>去掉填充只走轮廓；<b>斜纹/点状填充</b>把实色区域换成线/点阵（出光更少、更快）；<b>简化</b>用 RDP 减点；<b>平滑</b>做 Chaikin 曲线。<b>还原</b>恢复处理前的原始轮廓。</div>
+    </div>
+   </div>
+  </div>
+
+  <!-- CENTER -->
+  <div class="col center" style="min-height:0">
+    <div class="stage" id="stage">
+      <canvas id="cv"></canvas>
+      <div class="tag">
+        <span>工作区 <b id="tagWork">80 × 76 mm</b></span>
+        <span>坐标原点 <b>左上角</b></span>
+        <span>精度 <b>0.05 mm</b></span>
+      </div>
+      <div class="tools">
+        <button class="iconbtn" id="btnZoomIn" title="放大"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="iconbtn" id="btnZoomOut" title="缩小"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></button>
+        <button class="iconbtn" id="btnFit" title="适应窗口"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+      <div class="foot">
+        <div class="readout"><span><i>X</i><b class="mono" id="roX">0.00</b> mm</span><span><i>Y</i><b class="mono" id="roY">0.00</b> mm</span><span><i>状态</i><b id="roState">待机</b></span></div>
+        <div class="legend"><span><b class="solid"></b> 实色填充</span><span><i></i>轮廓线 / 轮廓框</span><span><b style="color:var(--cy2)">●</b> 激光头</span><span class="trail-tog" id="trailTog" title="激光头移动轨迹显示开关"><i></i>轨迹</span></div>
+      </div>
+      <div class="demo-bar" id="demoBar">未检测到桌面宿主，当前为演示模拟器（拖动、预览均为本地模拟）</div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="col right">
+   <div class="subcol">
+    <div class="card">
+      <h3>加工参数</h3>
+      <div class="field" style="margin:0 0 6px"><span>材质预设</span><span style="font-size:10.5px;color:var(--dim)">原 App 材质表</span></div>
+      <div class="preset-row">
+        <select id="presetSel" class="preset-sel" title="材质预设（自动设置功率与速度）"></select>
+        <button class="btn sm" id="btnSavePreset" title="把当前功率/速度保存为自定义材质">存为预设</button>
+        <button class="btn sm" id="btnDelPreset" title="删除当前自定义材质">删除</button>
+      </div>
+      <div class="save-row" id="saveRow">
+        <input id="presetName" maxlength="16" placeholder="预设名称（最多 16 字）">
+        <button class="btn primary sm" id="btnConfirmSave">保存</button>
+        <button class="btn sm" id="btnCancelSave">取消</button>
+      </div>
+      <div class="field"><span>激光功率</span><span class="val mono" id="vPower">100%</span></div>
+      <input type="range" id="rPower" min="0" max="100" value="100">
+      <div class="field"><span>雕刻速度</span><span class="val mono" id="vSpeed">90%</span></div>
+      <input type="range" id="rSpeed" min="1" max="100" value="90">
+      <div class="field"><span>重复次数</span><span class="val mono" id="vRepeat">1</span></div>
+      <input type="range" id="rRepeat" min="1" max="10" value="1">
+      <div class="hint">材质预设来自原 App 材质表（软木/竹片/布料/皮革/不锈钢），选中后自动写入功率与速度；也可把当前参数“存为预设”。参数与预设自动保存，下次打开沿用。点「开始雕刻」后需通过安全确认。<b>栅格雕刻</b>逐行出光，实色/图片都能量化。</div>
+    </div>
+
+    <div class="card">
+      <h3>设备</h3>
+      <div class="meta" style="margin-top:0">
+        <div><span>固件</span><b id="dFw">–</b></div>
+        <div><span>硬件</span><b id="dHw">–</b></div>
+        <div><span>工作区</span><b id="dWork">–</b></div>
+        <div><span>分辨率</span><b id="dRes">–</b></div>
+        <div><span>机型</span><b id="dMachine">–</b></div>
+        <div><span>设备类型</span><b id="dType">–</b></div>
+      </div>
+    </div>
+   </div>
+
+   <div class="subcol">
+    <div class="card">
+      <h3>加工控制</h3>
+      <div class="actions">
+        <button class="btn lime lg full" id="btnStart" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>开始雕刻</button>
+        <button class="btn lg" id="btnPause" disabled><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>暂停</button>
+        <button class="btn lg danger" id="btnEStop"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>中止 0x07</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>实时状态</h3>
+      <div class="state-row">
+        <span class="state-badge idle" id="stateBadge"><span class="d"></span><span id="stateText">待机</span></span>
+        <span style="margin-left:auto; font-size:11px; color:var(--dim)" class="mono" id="stSeq">seq –</span>
+      </div>
+      <div class="dro">
+        <div class="box"><div class="lab">X 坐标</div><div class="num mono"><span id="droX">0.00</span><small>mm</small></div></div>
+        <div class="box"><div class="lab">Y 坐标</div><div class="num mono"><span id="droY">0.00</span><small>mm</small></div></div>
+      </div>
+      <div class="prog"><i id="progBar"></i></div>
+      <div class="prog-row"><span id="progLabel">进度</span><span class="mono" id="progPct">0%</span></div>
+    </div>
+
+    <div class="card">
+      <h3>轮廓预览</h3>
+      <div class="actions">
+        <button class="btn primary lg full" id="btnFrame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg><span>开始轮廓预览</span></button>
+        <button class="btn lg" id="btnStopFrame"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>停止预览</button>
+        <button class="btn lg" id="btnHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>回原点</button>
+      </div>
+      <div class="hint">固件原生区域定位（0x04）：光头沿导入 SVG 的外接轮廓连续循环走，直到停止或中止。</div>
+    </div>
+
+    <div class="card">
+      <h3>手动点动</h3>
+      <div class="jog">
+        <span></span>
+        <button data-dir="up" title="Y-（向上）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg></button>
+        <span></span>
+        <button data-dir="left" title="X-（向左）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="mid" id="jogCenter" title="点击回到中心">中心</button>
+        <button data-dir="right" title="X+（向右）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <span></span>
+        <button data-dir="down" title="Y+（向下）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        <span></span>
+      </div>
+      <div class="jog-row"><span>步长</span><div class="stepsel" id="stepSel"><button data-step="1">1mm</button><button data-step="5" class="on">5mm</button><button data-step="10">10mm</button></div></div>
+    </div>
+   </div>
+  </div>
+</main>
+
+<div class="modal" id="remoteModal">
+  <div class="modal-card">
+    <h3>手机控制</h3>
+    <div class="hint" style="margin-top:0">手机与电脑连接同一个 Wi-Fi，用手机浏览器扫码或在地址栏打开下面地址，即可操作同一台机器（状态实时同步、共享电脑的蓝牙连接），无需安装 App。</div>
+    <div id="remoteList" class="remote-list"></div>
+    <div class="modal-actions"><button class="btn sm" id="btnRemoteClose">关闭</button></div>
+  </div>
+</div>
+
+<!-- 图片转轮廓工作台 -->
+<div class="modal img-modal" id="imgModal">
+  <div class="modal-card">
+    <div class="img-top">
+      <h3 style="margin:0">图片转轮廓</h3>
+      <span class="fname mono" id="imgName">–</span>
+      <span style="margin-left:auto;font-size:11px;color:var(--dim)" class="mono" id="imgSize">–</span>
+    </div>
+    <div class="img-grid">
+      <div class="img-view">
+        <div class="img-tabs">
+          <button data-view="contour" class="on">提取结果</button>
+          <button data-view="binary">黑白</button>
+          <button data-view="origin">原图</button>
+        </div>
+        <canvas id="imgCanvas"></canvas>
+        <div class="img-stat mono" id="imgStat">–</div>
+      </div>
+      <div class="img-ctl">
+        <div class="grp">
+          <h4>提取模式</h4>
+          <div class="seg" id="imgMode">
+            <button data-mode="contour" class="on" title="只沿边界线条描边，适合外形/文字">轮廓线</button>
+            <button data-mode="dark" title="深色区域整块填充出光（实色），不只是边界">实色·黑区</button>
+            <button data-mode="light" title="浅色区域整块填充出光（实色）">实色·浅区</button>
+          </div>
+          <div class="hint" style="margin-top:8px"><b style="color:var(--cy)">实色</b> = 整块填满出光（预览为紫色色块，孔洞会挖空）；<b>轮廓线</b> = 只刻边界。<br>白底扫描件 / 已处理好的黑白图选“自动 Otsu”（默认，最干净）；手机拍照有阴影、光照不均时用“自适应”；提取细线图案可调小“最小尺寸”。</div>
+        </div>
+        <div class="grp">
+          <h4>二值化</h4>
+          <div class="row"><label>方式</label>
+            <select id="imgThMode" class="preset-sel">
+              <option value="otsu">自动 Otsu</option>
+              <option value="adaptive">自适应(拍照)</option>
+              <option value="manual">手动阈值</option>
+            </select>
+          </div>
+          <div class="row" id="imgThRow"><label>阈值</label><input type="range" id="imgTh" min="0" max="255" value="128"><span class="rv mono" id="imgThV">128</span></div>
+          <div class="row" id="imgBlockRow"><label>局部块</label><input type="range" id="imgBlock" min="15" max="151" step="2" value="51"><span class="rv mono" id="imgBlockV">51</span></div>
+          <div class="row"><label><input type="checkbox" id="imgInvert">反色</label><span style="font-size:11px;color:var(--dim)">黑白对调</span></div>
+          <div class="row"><label><input type="checkbox" id="imgDespeckle" checked>去噪点</label><span style="font-size:11px;color:var(--dim)">丢弃小碎块</span></div>
+        </div>
+        <div class="grp">
+          <h4>轮廓优化</h4>
+          <div class="row"><label>简化</label><input type="range" id="imgSimplify" min="0" max="100" value="30"><span class="rv mono" id="imgSimplifyV">30</span></div>
+          <div class="row"><label>平滑</label><input type="range" id="imgSmooth" min="0" max="6" value="3"><span class="rv mono" id="imgSmoothV">3</span></div>
+          <div class="row"><label>最小尺寸</label><input type="range" id="imgMinLen" min="0" max="60" value="8"><span class="rv mono" id="imgMinLenV">8</span></div>
+          <div class="row"><label>目标宽度</label><input class="num-in mono" id="imgTargetW" type="number" min="5" max="300" step="1" value="60"><span style="font-size:11px;color:var(--dim)">mm</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="img-actions">
+      <button class="btn sm" id="imgCancel">取消</button>
+      <button class="btn primary sm" id="imgApply">加入图层</button>
+    </div>
+  </div>
+</div>
+
+<!-- 文本输入工作台 -->
+<div class="modal img-modal" id="textModal">
+  <div class="modal-card">
+    <div class="img-top">
+      <h3 style="margin:0">输入文本</h3>
+      <span class="fname mono" id="textFontTag">MiSans</span>
+      <span style="margin-left:auto;font-size:11px;color:var(--dim)" class="mono" id="textStat">–</span>
+    </div>
+    <div class="img-grid">
+      <div class="img-view">
+        <div class="img-tabs" id="textTabs">
+          <button data-view="result" class="on">雕刻预览</button>
+          <button data-view="outline">轮廓线</button>
+        </div>
+        <canvas id="textCanvas"></canvas>
+        <div class="img-stat mono" id="textHint">默认 MiSans，多字重可选；实色填充 / 轮廓描边</div>
+      </div>
+      <div class="img-ctl">
+        <div class="grp">
+          <h4>文字内容</h4>
+          <textarea id="textInput" rows="3" placeholder="输入要雕刻的文字，可多行
+例如：激光雕刻 / LaserStudio"></textarea>
+          <div class="row"><label>对齐</label>
+            <div class="seg" id="textAlign">
+              <button data-align="left" class="on">左对齐</button>
+              <button data-align="center">居中</button>
+              <button data-align="right">右对齐</button>
+            </div>
+          </div>
+        </div>
+        <div class="grp">
+          <h4>字体</h4>
+          <div class="row"><label>字族</label>
+            <select id="textFamily" class="preset-sel"></select>
+          </div>
+          <div class="row"><label>字重</label>
+            <select id="textWeight" class="preset-sel"></select>
+          </div>
+          <div class="row"><label>字高</label><input type="range" id="textSize" min="2" max="60" step="0.5" value="10"><span class="rv mono" id="textSizeV">10</span></div>
+          <div class="row"><label>字距</label><input type="range" id="textTrack" min="-1" max="8" step="0.1" value="0"><span class="rv mono" id="textTrackV">0</span></div>
+          <div class="row"><label>行距</label><input type="range" id="textLead" min="0.8" max="2.4" step="0.05" value="1.35"><span class="rv mono" id="textLeadV">1.35</span></div>
+        </div>
+        <div class="grp">
+          <h4>雕刻方式</h4>
+          <div class="seg" id="textMode">
+            <button data-mode="solid" class="on" title="字面整块填充出光，最常用">实色填充</button>
+            <button data-mode="contour" title="只沿字的外轮廓描边">轮廓线</button>
+          </div>
+          <div class="row" style="margin-top:8px"><label>目标宽度</label><input class="num-in mono" id="textTargetW" type="number" min="0" max="300" step="1" value="0"><span style="font-size:11px;color:var(--dim)">mm · 0=按字高</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="img-actions">
+      <button class="btn sm" id="textCancel">取消</button>
+      <button class="btn primary sm" id="textApply">加入图层</button>
+    </div>
+  </div>
+</div>
+
+<!-- 雕刻前安全确认 -->
+<div class="modal" id="jobModal">
+  <div class="modal-card" style="max-width:460px">
+    <h3 style="color:var(--accent)">⚠ 开始雕刻 · 安全确认</h3>
+    <div id="jobSummary" class="job-summary mono"></div>
+    <label class="job-check"><input type="checkbox" id="jobSafe1"> 已放好材料，激光路径上无手及杂物</label>
+    <label class="job-check"><input type="checkbox" id="jobSafe2"> 已佩戴护目镜，保持通风</label>
+    <label class="job-check"><input type="checkbox" id="jobSafe3"> 已点「区域预览」确认加工范围无误</label>
+    <div class="hint" style="color:#f0a">首次真机雕刻建议先用低功率测试件验证；出光后请全程值守，随时可点「中止」。</div>
+    <div class="hint" id="jobAbortNote" style="color:var(--cy);display:none">检测到当前有任务正在进行或已暂停：确认后将自动<strong>中止旧任务</strong>，再开始本次雕刻。</div>
+    <div class="modal-actions">
+      <button class="btn sm" id="jobCancel">取消</button>
+      <button class="btn lime sm" id="jobConfirm" disabled>确认出光</button>
+    </div>
+  </div>
+</div>
+
+<div id="svg-mount" style="position:fixed;left:-9999px;top:-9999px;width:400px;height:400px;overflow:visible;opacity:0;pointer-events:none"></div>
+
+<script src="ttf.js"></script>
+<script>
+"use strict";
+// ════════════════ 全局状态 ════════════════
+const IS_WEBVIEW2 = !!(window.chrome && window.chrome.webview); // 电脑端 WebView2 宿主
+const IS_ANDROID = !IS_WEBVIEW2 && !!(window.LaserAndroid && window.LaserAndroid.postMessage); // 安卓 APK 宿主
+const IS_HOST = IS_WEBVIEW2 || IS_ANDROID; // 直接连机器的宿主（电脑或安卓）
+const S = {
+  host: IS_HOST,
+  connected: false, demo: false,
+  remote: [],           // 桌面端上报的手机访问地址 [{url, qr}]
+  port: "COM10",
+  device: { w: 80, h: 76, res: 200, mmPerPx: 0.05, pxPerMm: 20, fw: "–", hw: "–", machine: 0x01, devtype: 2 },
+  stat: { x: 0, y: 0, flags1: 0, flags2: 2, progress: 0, power: 40, speed: 15, seq: 0, state: 2 },
+  layers: [],           // 图层列表（每次导入一层）
+  art: null,            // 当前选中的图层（图形调整面板 / 画布手柄操作它）
+  previewing: false,
+  step: 5,
+  trail: [],
+  showTrail: false,     // 激光头移动轨迹显示（默认关闭，可在画布左下角切换）
+  engraving: false,     // 设备状态帧：雕刻中（0x10 或 0x08）
+  jobPaused: false,     // 设备状态帧：已暂停（0x02）
+  job: { sending: false, phase: "", percent: 0, packet: 0, total: 0 }, // 雕刻任务状态
+};
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+// ════════════════ 与桌面宿主的通信（WebView2 或 局域网 WebSocket 桥） ════════════════
+let wsBridge = null;
+function hostSend(msg){
+  if (IS_WEBVIEW2) { try { window.chrome.webview.postMessage(msg); return true; } catch(e){ return false; } }
+  if (IS_ANDROID) { try { window.LaserAndroid.postMessage(JSON.stringify(msg)); return true; } catch(e){ return false; } }
+  if (wsBridge && wsBridge.readyState === 1) { try { wsBridge.send(JSON.stringify(msg)); return true; } catch(e){ return false; } }
+  return false;
+}
+function bindBridge(){
+  if (IS_WEBVIEW2) {
+    window.chrome.webview.addEventListener("message", ev => {
+      const m = typeof ev.data === "string" ? JSON.parse(ev.data) : ev.data;
+      onHostMessage(m);
+    });
+    hostSend({ cmd: "hello" });
+    return;
+  }
+  if (IS_ANDROID) {
+    // 安卓 APK：Java 通过 window.__androidOnMessage(JSON字符串) 回传消息
+    window.__androidOnMessage = (str) => { try { onHostMessage(typeof str === "string" ? JSON.parse(str) : str); } catch(e){} };
+    hostSend({ cmd: "hello" });
+    return;
+  }
+  if (!/^https?:$/.test(location.protocol)) { startDemo(); return; }
+  // 手机/局域网浏览器：连接桌面端同端口 WebSocket 桥；失败则退回演示模拟器
+  let sock;
+  try { sock = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws"); }
+  catch(e) { startDemo(); return; }
+  let settled = false;
+  const fallback = () => {
+    if (settled) return; settled = true;
+    try { sock.close(); } catch(e){}
+    wsBridge = null; S.host = false;
+    startDemo();
+  };
+  const timer = setTimeout(() => { if (!settled) fallback(); }, 2500);
+  sock.onopen = () => {
+    if (settled) return; settled = true; clearTimeout(timer);
+    wsBridge = sock; S.host = true; S.demo = false; S.connected = false;
+    document.body.classList.remove("demo");
+    updateConnUI("连接中…", "warn");
+    hostSend({ cmd: "hello" });
+  };
+  sock.onmessage = ev => { try { onHostMessage(JSON.parse(ev.data)); } catch(e){} };
+  sock.onclose = () => {
+    clearTimeout(timer);
+    if (!settled) { fallback(); return; }
+    if (wsBridge === sock) {
+      wsBridge = null; S.connected = false; S.previewing = false;
+      updateConnUI("与电脑的连接已断开", "err");
+    }
+  };
+  sock.onerror = () => {};
+}
+function startDemo(){
+  if (S.demo) return;
+  S.host = false; S.demo = true; S.connected = true;
+  document.body.classList.add("demo");
+  $("portSel").innerHTML = '<option value="COM10">COM10（演示）</option>';
+  updateConnUI("演示模拟器");
+  requestAnimationFrame(demoLoop);
+}
+
+function onHostMessage(m){
+  switch(m.type){
+    case "hello":
+      S.remote = Array.isArray(m.remote) ? m.remote : [];
+      fillPorts(m.ports || [], m.defaultPort);
+      if (IS_HOST) {
+        if (!S.connected && m.defaultPort) { // 桌面端默认自动连接推荐串口（COM10）
+          S.port = m.defaultPort; updateConnUI("连接中…", "warn");
+          hostSend({ cmd: "connect", port: m.defaultPort });
+        }
+      } else if (!S.connected) {
+        updateConnUI("等待电脑端连接…", "warn");
+      }
+      break;
+    case "ports":
+      fillPorts(m.ports || [], m.defaultPort);
+      break;
+    case "connected":
+      S.connected = true; S.demo = false;
+      document.body.classList.remove("demo");
+      if (m.device) Object.assign(S.device, m.device);
+      updateConnUI("已连接 " + (m.port || S.port));
+      updateDeviceInfo();
+      break;
+    case "connecting":
+      updateConnUI(m.message || "连接中…", "warn");
+      break;
+    case "error":
+      updateConnUI(m.message || "连接失败", "err");
+      break;
+    case "disconnected":
+      S.connected = false; updateConnUI("未连接"); break;
+    case "status":
+      applyStatus(m.st);
+      break;
+    case "jobProgress":
+      S.job.sending = true; S.job.phase = m.phase || ""; S.job.percent = m.percent || 0;
+      S.job.packet = m.packet || 0; S.job.total = m.total || 0;
+      if (m.phase === "paused") S.jobPaused = true;   // Core 检测到设备暂停，立即把按钮切成"继续"
+      updateJobUI();
+      break;
+    case "jobDone":
+      S.job.sending = false; S.job.phase = "done"; S.job.percent = 100;
+      updateJobUI();
+      updateConnUI("雕刻任务已下发");
+      break;
+    case "jobError":
+      S.job.sending = false; S.job.phase = "error";
+      updateJobUI();
+      updateConnUI(m.message || "任务失败", "err");
+      break;
+  }
+}
+
+function fillPorts(ports, def){
+  const sel = $("portSel");
+  if (!ports || !ports.length) {
+    sel.innerHTML = '<option value="COM10">' + (IS_ANDROID ? "未找到已配对蓝牙设备" : "COM10（演示）") + '</option>';
+    return;
+  }
+  sel.innerHTML = ports.map(p => {
+    const id = typeof p === "string" ? p : p.id;
+    const nm = typeof p === "string" ? p : (p.name || p.id);
+    return `<option value="${escapeHtml(id)}" ${id===def?"selected":""}>${escapeHtml(nm)}</option>`;
+  }).join("");
+  if (def) S.port = def;
+}
+
+function updateConnUI(text, cls){
+  const chip = $("modeChip");
+  chip.className = "chip " + (cls || (S.connected ? "ok" : "demo-chip"));
+  if (S.connected) { chip.classList.add("ok"); $("modeText").textContent = text || "已连接"; $("btnConnect").innerHTML = "<span>断开</span>"; }
+  else if (S.demo) { chip.className = "chip warn demo-chip"; $("modeText").textContent = "演示模拟器"; $("btnConnect").innerHTML = "<span>连接</span>"; }
+  else { $("modeText").textContent = text || "未连接"; $("btnConnect").innerHTML = "<span>连接</span>"; }
+}
+
+// ════════════════ 状态应用 ════════════════
+function applyStatus(st){
+  if (!st) return;
+  S.stat = Object.assign({}, S.stat, st);
+  const d = S.device, p = S.stat;
+  if (d.mmPerPx === undefined) d.mmPerPx = 0.05;
+  // 从状态帧同步设备参数（真机由主循环推送）
+  let dimsChanged = false;
+  if (st.w_mm && (d.w !== st.w_mm || d.h !== st.h_mm)) { d.w = st.w_mm; d.h = st.h_mm; dimsChanged = true; }
+  if (st.mmPerPx) { d.mmPerPx = st.mmPerPx; d.pxPerMm = 1 / st.mmPerPx; }
+  if (st.machine != null) d.machine = st.machine;
+  if (st.fw != null) d.fw = st.fw;
+  if (st.hw != null) d.hw = st.hw;
+  if (st.devtype != null) d.devtype = st.devtype;
+  if (dimsChanged) { for (const L of S.layers) { L.cx = clamp(L.cx, 0, d.w); L.cy = clamp(L.cy, 0, d.h); } if (S.art) updateArtUI(); }
+  // flags
+  S.previewing = !!(p.flags1 & 0x40);
+  const engraving = !!(p.flags1 & 0x10) || !!(p.flags1 & 0x08);
+  const paused = !!(p.flags1 & 0x02);
+  S.engraving = engraving; S.jobPaused = paused;
+  const xmm = (p.x * d.mmPerPx), ymm = (p.y * d.mmPerPx);
+  $("droX").textContent = xmm.toFixed(2);
+  $("droY").textContent = ymm.toFixed(2);
+  $("roX").textContent = xmm.toFixed(2);
+  $("roY").textContent = ymm.toFixed(2);
+  $("stSeq").textContent = "seq " + (p.seq ?? "–");
+  // state badge
+  const badge = $("stateBadge"), txt = $("stateText");
+  let cls = "idle", label = "待机";
+  if (S.previewing) { cls = "warn"; label = "轮廓预览中"; }
+  else if (engraving && paused) { cls = "warn"; label = "已暂停"; }
+  else if (engraving) { cls = "busy"; label = (p.flags1 & 0x08) ? "脱机雕刻中" : "雕刻中"; }
+  badge.className = "state-badge " + cls; txt.textContent = label;
+  $("roState").textContent = label;
+  // progress
+  const pct = clamp(engraving || S.previewing ? (p.progress||0) : (p.progress||0), 0, 100);
+  $("progBar").style.width = pct + "%";
+  $("progPct").textContent = pct + "%";
+  $("progLabel").textContent = engraving ? "雕刻进度" : (S.previewing ? "预览进度（状态帧 [15]）" : "进度");
+  // trail（轨迹默认关闭；开启时才记录）
+  if (S.showTrail) {
+    const last = S.trail[S.trail.length-1];
+    if (!last || Math.hypot(last[0]-xmm, last[1]-ymm) > 0.15) {
+      S.trail.push([xmm, ymm]);
+      if (S.trail.length > 220) S.trail.shift();
+    }
+  } else if (S.trail.length) {
+    S.trail.length = 0;
+  }
+  // controls state
+  $("btnFrame").disabled = !S.connected || S.previewing;
+  $("btnStopFrame").disabled = !S.connected;
+  $("btnHome").disabled = !S.connected || S.previewing;
+  document.querySelectorAll(".jog button[data-dir]").forEach(b => b.disabled = !S.connected || S.previewing);
+  $("btnEStop").disabled = !S.connected;
+  updateJobUI();
+  updateDeviceInfo();
+  // 状态帧更新了激光头位置/进度，必须触发画布重绘；
+  // 否则只有拖动图形时 render() 才被调用，头和轨迹会"卡住"不刷新
+  kick();
+}
+
+function updateDeviceInfo(){
+  const d = S.device;
+  const set = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
+  set("dFw", "v" + (d.fw ?? "–"));
+  set("dHw", "v" + (d.hw ?? "–"));
+  set("dWork", `${d.w}×${d.h} mm`);
+  set("dRes", `${(d.mmPerPx||0.05).toFixed(2)} mm/px`);
+  set("dMachine", "0x" + Number(d.machine ?? 1).toString(16).toUpperCase().padStart(2,"0"));
+  set("dType", d.devtype ?? "–");
+  set("iWork", `${d.w}×${d.h}`);
+  set("tagWork", `${d.w} × ${d.h} mm`);
+}
+
+// ════════════════ 图层 / 部件模型（SVG / DXF 矢量 → 自动分组） ════════════════
+const ART_MARGIN_MM = 6;
+const THEME_KEY = "laserstudio.theme";
+const THEMES = ["violet", "cyan", "light"];
+const LAYER_PALETTES = {
+  violet: ["#d9b9ff","#7fd69a","#f2a6cb","#e6be8c","#8fb8ff","#f2a3a3","#c4a4ff","#6fd6c8","#f0d77a","#f29ad9","#9ee6b0","#b9adff"],
+  cyan:   ["#22d3ee","#a3e635","#f472b6","#fbbf24","#a78bfa","#34d399","#fb923c","#60a5fa","#f87171","#e879f9","#2dd4bf","#facc15"],
+  light:  ["#7c3aed","#0f9d76","#db2777","#c2410c","#2563eb","#b45309","#9333ea","#0d9488","#be123c","#4f46e5","#15803d","#a21caf"]
+};
+let currentTheme = "violet";
+let TH = {};
+function layerPalette(){ return LAYER_PALETTES[currentTheme] || LAYER_PALETTES.violet; }
+function loadThemeColors(){
+  const cs = getComputedStyle(document.documentElement);
+  const v = n => cs.getPropertyValue(n).trim();
+  TH = {
+    bg1: v("--cv-bg1"), bg2: v("--cv-bg2"), board: v("--cv-board"),
+    accent: v("--cv-accent"), accent2: v("--cv-accent2"), ok: v("--cv-ok"),
+    laserDot: v("--cv-laser-dot"), labelBg: v("--cv-label-bg")
+  };
+  TH.glow = v("--cv-glow"); TH.grid1 = v("--cv-grid1"); TH.grid2 = v("--cv-grid2");
+  TH.border = v("--cv-border"); TH.tick = v("--cv-tick"); TH.off = v("--cv-off");
+  TH.handleFill = v("--cv-handle-fill"); TH.knobFill = v("--cv-knob-fill"); TH.knobDot = v("--cv-knob-dot");
+  TH.labelDim = v("--cv-label-dim"); TH.okText = v("--cv-ok-text");
+}
+const rgbaA = (a, alpha) => `rgba(${TH.accent},${alpha})`;
+const rgbaA2 = (a, alpha) => `rgba(${TH.accent2},${alpha})`;
+const rgbaOk = (a, alpha) => `rgba(${TH.ok},${alpha})`;
+let layerSeq = 0;
+
+function polyBBox(pl){
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of pl) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
+  return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+}
+function boxUnion(bs){
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  for (const b of bs){ if(!b) continue; if(b.x0<x0)x0=b.x0; if(b.y0<y0)y0=b.y0; if(b.x1>x1)x1=b.x1; if(b.y1>y1)y1=b.y1; }
+  return { x0, y0, x1, y1, w: x1-x0, h: y1-y0, cx:(x0+x1)/2, cy:(y0+y1)/2 };
+}
+function rectGap(a, b){
+  const dx = Math.max(a.x0 - b.x1, b.x0 - a.x1, 0), dy = Math.max(a.y0 - b.y1, b.y0 - a.y1, 0);
+  return Math.hypot(dx, dy);
+}
+function rectOverlap(a, b){ return !(a.x1 < b.x0 || b.x1 < a.x0 || a.y1 < b.y0 || b.y1 < a.y0); }
+function makeUF(n){ const p = Array.from({length:n}, (_,i)=>i); const find = x => p[x] === x ? x : (p[x] = find(p[x])); return { find, uni:(a,b)=>{ a=find(a); b=find(b); if(a!==b) p[b]=a; } }; }
+function groupByUF(items, uf){
+  const m = new Map();
+  items.forEach((it, i) => { const r = uf.find(i); if (!m.has(r)) m.set(r, []); m.get(r).push(it); });
+  return [...m.values()];
+}
+
+/// 子路径 → 墨迹岛（重叠/包含）→ 近距合并 → 文字行/平行线条聚类 → 部件组
+function buildGroups(polys, fills){
+  const n = polys.length;
+  const bbs = polys.map(polyBBox);
+  const uf1 = makeUF(n);
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (rectOverlap(bbs[i], bbs[j])) uf1.uni(i, j);
+  const islMap = new Map();
+  for (let i = 0; i < n; i++) { const r = uf1.find(i); if (!islMap.has(r)) islMap.set(r, []); islMap.get(r).push(i); }
+  const islands = [...islMap.values()].map(idxs => ({ idxs, bbox: boxUnion(idxs.map(i => bbs[i])) }));
+
+  const m = islands.length;
+  const uf2 = makeUF(m);
+  for (let i = 0; i < m; i++) for (let j = i + 1; j < m; j++) {
+    const A = islands[i].bbox, B = islands[j].bbox, gap = rectGap(A, B);
+    const th = 0.5 * Math.min(Math.min(A.w, A.h), Math.min(B.w, B.h));
+    if (gap <= th) uf2.uni(i, j);
+  }
+  const clusters = groupByUF(islands, uf2).map(items => ({ islands: items, bbox: boxUnion(items.map(x => x.bbox)) }));
+
+  const all = boxUnion(islands.map(x => x.bbox));
+  const lw = Math.max(all.w, 1e-9), lh = Math.max(all.h, 1e-9);
+  const isFlat  = c => c.bbox.h <= 0.16 * lh && c.bbox.w > 6 * c.bbox.h && c.bbox.w > 0.18 * lw;
+  const isSmall = c => !isFlat(c) && c.bbox.h <= 0.45 * lh && c.bbox.w <= 0.45 * lw;
+  const uf3 = makeUF(clusters.length);
+  for (let i = 0; i < clusters.length; i++) for (let j = i + 1; j < clusters.length; j++) {
+    const A = clusters[i].bbox, B = clusters[j].bbox;
+    if (isFlat(clusters[i]) && isFlat(clusters[j])) {
+      const ovx = Math.min(A.x1, B.x1) - Math.max(A.x0, B.x0);
+      if (ovx > 0.5 * Math.min(A.w, B.w) && Math.abs(A.cy - B.cy) <= 2.5 * Math.max(A.h, B.h)) uf3.uni(i, j);
+    } else if (isSmall(clusters[i]) && isSmall(clusters[j])) {
+      const hMin = Math.min(A.h, B.h), hMax = Math.max(A.h, B.h);
+      const ovy = Math.min(A.y1, B.y1) - Math.max(A.y0, B.y0);
+      const gapX = Math.max(A.x0 - B.x1, B.x0 - A.x1, 0);
+      if (hMax <= 2.2 * hMin && ovy > 0.45 * hMin && gapX <= 2.3 * hMax) uf3.uni(i, j);
+    }
+  }
+  let groups = groupByUF(clusters, uf3).map((cls, gi) => {
+    const g = { id: gi, color: layerPalette()[gi % layerPalette().length], leaves: [], open: false };
+    for (const cl of cls) for (const isl of cl.islands)
+      g.leaves.push({ polys: isl.idxs.map(i => polys[i]),
+                      fills: isl.idxs.map(i => !!(fills && fills[i])),
+                      bbox: isl.bbox, on: true,
+                      filled: isl.idxs.some(i => !!(fills && fills[i])) });
+    return g;
+  });
+  // 大件在前，小的文字行/线条在后
+  groups.sort((a, b) => { const ba = boxUnion(a.leaves.map(l => l.bbox)), bb = boxUnion(b.leaves.map(l => l.bbox)); return bb.w * bb.h - ba.w * ba.h; });
+  const pal0 = layerPalette();
+  groups.forEach((g, gi) => { g.id = gi; g.color = pal0[gi % pal0.length]; });
+  return groups;
+}
+
+function addLayerFromPolys(name, kind, rawPolys, flipY, fillFlags, keepScale){
+  // fillFlags 与 rawPolys 一一对应：true = 实色区域（填充出光），false = 轮廓线（只描边）
+  let items = rawPolys.map((pl, i) => ({
+      pts: (flipY ? pl.map(([x, y]) => [x, -y]) : pl).filter(p => isFinite(p[0]) && isFinite(p[1])),
+      filled: !!(fillFlags && fillFlags[i]),
+    }))
+    .map(o => { const out = o.pts.length ? [o.pts[0]] : [];
+      for (let i = 1; i < o.pts.length; i++) { const p = out[out.length - 1], q = o.pts[i];
+        if (Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1]) > 1e-9) out.push(q); }
+      return { pts: out, filled: o.filled }; })
+    .filter(o => o.pts.length > 1);
+  if (!items.length) return null;
+  let polys = items.map(o => o.pts), fills = items.map(o => o.filled);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const pl of polys) for (const [x, y] of pl) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const w = Math.max(x1 - x0, 1e-6), h = Math.max(y1 - y0, 1e-6);
+  polys = polys.map(pl => pl.map(([x, y]) => [x - x0, y - y0]));
+  const groups = buildGroups(polys, fills);
+  const pal = layerPalette();
+  const off = (S.layers.length * 4) % pal.length;
+  groups.forEach((g, gi) => { g.color = pal[(gi + off) % pal.length]; });
+  const L = { id: ++layerSeq, name, kind, enabled: true, local: { w, h }, groups, _colorOff: off,
+              sx: 1, sy: 1, cx: 0, cy: 0, rot: 0, flipH: false, flipV: false, lock: true };
+  S.layers.push(L);
+  selectLayer(L, false);
+  if (keepScale){
+    // DXF 等按真实毫米画的图形：1:1 原样导入（sx=sy=1），只居中不缩放
+    const d = S.device;
+    L.cx = d.w / 2; L.cy = d.h / 2;
+    artChanged(false);
+  } else {
+    fitArt(false);
+  }
+  renderLayerList();
+  render();
+  return L;
+}
+function selectLayer(L, render_ = true){
+  if (S.art === L && render_) return;
+  if (S.previewing) cmdStopFrame();
+  S.art = L;
+  renderLayerList(); updateArtUI(); render();
+}
+
+async function importFile(file){
+  const name = file.name, low = name.toLowerCase();
+  try {
+    if (low.endsWith(".dxf")) { importDxfText(await file.text(), name); return; }
+    if (low.endsWith(".svg") || file.type === "image/svg+xml") { await importSvgText(await file.text(), name); return; }
+    if (/^image\//.test(file.type) && !/svg/.test(file.type)) { openImageWorkbench(file); return; }
+    alert("支持图片（JPG/PNG/WebP）与 SVG / DXF 矢量文件");
+  } catch (e) { alert("导入失败：" + (e && e.message ? e.message : e)); }
+}
+
+/// 用浏览器 SVG 几何 API 把可见图形采样成折线（path/line/polyline/polygon/rect/circle/ellipse）
+// ── SVG path d 解析 + 曲线展平（自研） ─────────────────────────────────
+// 浏览器 getPointAtLength 对超长 path 是 O(段数)/次（实测 1.1MB path 采样 6001 点卡死 292 秒），
+// 这里直接解析 d 属性、按 ~0.35mm 步长展平曲线，逐子路径独立输出（子路径间绝不连线）。
+function parseSvgPathD(d){
+  const subs = [];
+  if (!d) return subs;
+  const n = d.length;
+  let i = 0, cur = null, cx = 0, cy = 0, sx = 0, sy = 0, cpx = 0, cpy = 0, prev = "";
+  const isSep = ch => ch === " " || ch === "," || ch === "\n" || ch === "\r" || ch === "\t";
+  const numRe = /[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/y;
+  const skipSep = () => { while (i < n && isSep(d[i])) i++; };
+  const readNum = () => {
+    skipSep(); numRe.lastIndex = i;
+    const m = numRe.exec(d); if (!m) return null;
+    i = numRe.lastIndex; return parseFloat(m[0]);
+  };
+  const readFlag = () => {          // 弧线 flag 可紧贴书写（如 "011" = 0,1,1），逐字符读
+    skipSep();
+    const c = d[i];
+    if (c === "0" || c === "1") { i++; return c === "1"; }
+    return null;
+  };
+  const push = (x, y) => {
+    if (!cur) { cur = [[cx, cy]]; subs.push(cur); }
+    const p = cur[cur.length - 1];
+    if (Math.abs(x - p[0]) + Math.abs(y - p[1]) > 1e-12) cur.push([x, y]);
+    cx = x; cy = y;
+  };
+  const flatCubic = (x1, y1, x2, y2, x3, y3) => {
+    const x0 = cx, y0 = cy;
+    const plen = Math.hypot(x1 - x0, y1 - y0) + Math.hypot(x2 - x1, y2 - y1) + Math.hypot(x3 - x2, y3 - y2);
+    const steps = Math.max(2, Math.min(240, Math.ceil(plen / 0.35) + 1));
+    for (let s = 1; s <= steps; s++){
+      const t = s / steps, u = 1 - t;
+      push(u*u*u*x0 + 3*u*u*t*x1 + 3*u*t*t*x2 + t*t*t*x3,
+           u*u*u*y0 + 3*u*u*t*y1 + 3*u*t*t*y2 + t*t*t*y3);
+    }
+  };
+  const flatQuad = (x1, y1, x2, y2) => {
+    const x0 = cx, y0 = cy;
+    const plen = Math.hypot(x1 - x0, y1 - y0) + Math.hypot(x2 - x1, y2 - y1);
+    const steps = Math.max(2, Math.min(160, Math.ceil(plen / 0.35) + 1));
+    for (let s = 1; s <= steps; s++){
+      const t = s / steps, u = 1 - t;
+      push(u*u*x0 + 2*u*t*x1 + t*t*x2, u*u*y0 + 2*u*t*y1 + t*t*y2);
+    }
+  };
+  const flatArc = (rx, ry, phiDeg, laf, sf, x1, y1) => {
+    // SVG 端点式椭圆弧 → 中心参数化（SVG 实现说明 F.6.5），再按弧长采样
+    const x0 = cx, y0 = cy;
+    if (!isFinite(rx) || !isFinite(ry) || (rx === 0 && ry === 0)) { push(x1, y1); return; }
+    rx = Math.abs(rx); ry = Math.abs(ry);
+    const phi = phiDeg * Math.PI / 180, cosp = Math.cos(phi), sinp = Math.sin(phi);
+    const dx2 = (x0 - x1) / 2, dy2 = (y0 - y1) / 2;
+    const xp = cosp * dx2 + sinp * dy2, yp = -sinp * dx2 + cosp * dy2;
+    const lam = (xp * xp) / (rx * rx) + (yp * yp) / (ry * ry);
+    if (lam > 1) { const s = Math.sqrt(lam); rx *= s; ry *= s; }
+    const num = rx*rx*ry*ry - rx*rx*yp*yp - ry*ry*xp*xp;
+    const den = rx*rx*yp*yp + ry*ry*xp*xp;
+    const co = (den === 0 ? 0 : Math.sqrt(Math.max(0, num / den))) * (laf === sf ? -1 : 1);
+    const cxp = co * rx * yp / ry, cyp = -co * ry * xp / rx;
+    const ccx = cosp * cxp - sinp * cyp + (x0 + x1) / 2;
+    const ccy = sinp * cxp + cosp * cyp + (y0 + y1) / 2;
+    const ang = (ux, uy, vx, vy) => {
+      const dot = (ux * vx + uy * vy) / ((Math.hypot(ux, uy) * Math.hypot(vx, vy)) || 1);
+      return ((ux * vy - uy * vx) < 0 ? -1 : 1) * Math.acos(Math.max(-1, Math.min(1, dot)));
+    };
+    const ux = (xp - cxp) / rx, uy = (yp - cyp) / ry;
+    const vx = (-xp - cxp) / rx, vy = (-yp - cyp) / ry;
+    const th0 = ang(1, 0, ux, uy);
+    let dth = ang(ux, uy, vx, vy);
+    if (!sf && dth > 0) dth -= 2 * Math.PI;
+    if (sf && dth < 0) dth += 2 * Math.PI;
+    const steps = Math.max(2, Math.min(360, Math.ceil(Math.abs(dth) * (rx + ry) / 2 / 0.35) + 1));
+    for (let s = 1; s <= steps; s++){
+      const th = th0 + dth * s / steps, ct = Math.cos(th), st = Math.sin(th);
+      push(cosp * rx * ct - sinp * ry * st + ccx, sinp * rx * ct + cosp * ry * st + ccy);
+    }
+  };
+  while (i < n) {
+    skipSep();
+    if (i >= n) break;
+    let cmd = d[i], explicit = true;
+    if (!/[A-Za-z]/.test(cmd)) {
+      if (!prev) { i++; continue; }                       // 起始垃圾字符跳过
+      cmd = prev === "M" ? "L" : prev === "m" ? "l" : prev;  // 隐式重复；M 的后续对是 L
+      explicit = false;
+    } else i++;
+    const prevCmd = prev;
+    const rel = cmd === cmd.toLowerCase();
+    const C = cmd.toUpperCase();
+    if (C === "M") {
+      const x = readNum(), y = readNum();
+      if (x === null || y === null) break;
+      cx = rel ? cx + x : x; cy = rel ? cy + y : y;
+      sx = cx; sy = cy;
+      cur = [[cx, cy]]; subs.push(cur);
+      cpx = cx; cpy = cy;
+    } else if (C === "L") {
+      const x = readNum(), y = readNum();
+      if (x === null || y === null) break;
+      push(rel ? cx + x : x, rel ? cy + y : y);
+      cpx = cx; cpy = cy;
+    } else if (C === "H") {
+      const x = readNum(); if (x === null) break;
+      push(rel ? cx + x : x, cy);
+      cpx = cx; cpy = cy;
+    } else if (C === "V") {
+      const y = readNum(); if (y === null) break;
+      push(cx, rel ? cy + y : y);
+      cpx = cx; cpy = cy;
+    } else if (C === "C") {
+      let x1 = readNum(), y1 = readNum(), x2 = readNum(), y2 = readNum(), x = readNum(), y = readNum();
+      if ([x1, y1, x2, y2, x, y].some(v => v === null)) break;
+      if (rel) { x1 += cx; y1 += cy; x2 += cx; y2 += cy; x += cx; y += cy; }
+      flatCubic(x1, y1, x2, y2, x, y);
+      cpx = x2; cpy = y2;
+    } else if (C === "S") {
+      let x2 = readNum(), y2 = readNum(), x = readNum(), y = readNum();
+      if ([x2, y2, x, y].some(v => v === null)) break;
+      if (rel) { x2 += cx; y2 += cy; x += cx; y += cy; }
+      const cs = prevCmd === "C" || prevCmd === "S" || prevCmd === "c" || prevCmd === "s";
+      flatCubic(cs ? 2 * cx - cpx : cx, cs ? 2 * cy - cpy : cy, x2, y2, x, y);
+      cpx = x2; cpy = y2;
+    } else if (C === "Q") {
+      let x1 = readNum(), y1 = readNum(), x = readNum(), y = readNum();
+      if ([x1, y1, x, y].some(v => v === null)) break;
+      if (rel) { x1 += cx; y1 += cy; x += cx; y += cy; }
+      flatQuad(x1, y1, x, y);
+      cpx = x1; cpy = y1;
+    } else if (C === "T") {
+      let x = readNum(), y = readNum();
+      if (x === null || y === null) break;
+      if (rel) { x += cx; y += cy; }
+      const qt = prevCmd === "Q" || prevCmd === "T" || prevCmd === "q" || prevCmd === "t";
+      const x1 = qt ? 2 * cx - cpx : cx, y1 = qt ? 2 * cy - cpy : cy;
+      flatQuad(x1, y1, x, y);
+      cpx = x1; cpy = y1;
+    } else if (C === "A") {
+      let rx = readNum(), ry = readNum(), rot = readNum();
+      const laf = readFlag(), sf = readFlag();
+      let x = readNum(), y = readNum();
+      if ([rx, ry, rot, x, y].some(v => v === null) || laf === null || sf === null) break;
+      if (rel) { x += cx; y += cy; }
+      flatArc(rx, ry, rot, laf, sf, x, y);
+      cpx = cx; cpy = cy;
+    } else if (C === "Z") {
+      if (cur && cur.length > 1) {
+        const p0 = cur[0], p1 = cur[cur.length - 1];
+        if (Math.abs(p0[0] - p1[0]) + Math.abs(p0[1] - p1[1]) > 1e-9) cur.push([p0[0], p0[1]]);
+      }
+      cx = sx; cy = sy;
+      cur = null;                    // Z 后续命令另起新子路径
+    } else continue;                 // 未知命令：忽略
+    if (explicit) prev = cmd;
+  }
+  return subs.filter(s => s.length > 1);
+}
+// 任意受支持图元 → 子路径点集（元素自身用户坐标系；变换由调用方用 getCTM 应用）
+function svgGeomToSubpaths(el){
+  const tag = el.tagName.toLowerCase();
+  const at = a => el.getAttribute(a);
+  const num = (a, dv) => { const v = parseFloat(at(a)); return isFinite(v) ? v : (dv !== undefined ? dv : NaN); };
+  if (tag === "path") return parseSvgPathD(at("d") || "");
+  if (tag === "line"){
+    const p = [[num("x1", 0), num("y1", 0)], [num("x2", 0), num("y2", 0)]];
+    return (isFinite(p[0][0]) && isFinite(p[0][1]) && isFinite(p[1][0]) && isFinite(p[1][1])) ? [p] : [];
+  }
+  if (tag === "polyline" || tag === "polygon"){
+    const vals = (at("points") || "").trim().split(/[\s,]+/).map(Number);
+    const pts = [];
+    for (let i = 0; i + 1 < vals.length; i += 2) if (isFinite(vals[i]) && isFinite(vals[i+1])) pts.push([vals[i], vals[i+1]]);
+    if (tag === "polygon" && pts.length > 1) pts.push([pts[0][0], pts[0][1]]);
+    return pts.length > 1 ? [pts] : [];
+  }
+  if (tag === "rect"){
+    const x = num("x", 0), y = num("y", 0), w = num("width"), h = num("height");
+    if (!(w > 0 && h > 0)) return [];
+    return [[[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]]];
+  }
+  if (tag === "circle" || tag === "ellipse"){
+    const cxc = num("cx", 0), cyc = num("cy", 0);
+    const rx = tag === "circle" ? num("r") : num("rx");
+    const ry = tag === "circle" ? num("r") : num("ry");
+    if (!(rx > 0 || ry > 0)) return [];
+    const steps = Math.max(12, Math.min(720, Math.ceil(2 * Math.PI * (rx + ry) / 2 / 0.35)));
+    const pts = [];
+    for (let i = 0; i <= steps; i++){
+      const th = 2 * Math.PI * i / steps;
+      pts.push([cxc + rx * Math.cos(th), cyc + ry * Math.sin(th)]);
+    }
+    return [pts];
+  }
+  return [];
+}
+async function importSvgText(text, name){
+  const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+  const root = doc.documentElement;
+  if (!root || root.nodeName.toLowerCase() !== "svg") { alert("不是有效的 SVG 文件"); return; }
+  const mount = $("svg-mount"); mount.innerHTML = "";
+  const live = document.importNode(root, true);
+  live.setAttribute("width", "400"); live.setAttribute("height", "400");
+  mount.appendChild(live);
+  let Rinv = null; try { const R = live.getCTM(); if (R) Rinv = R.inverse(); } catch (e){ }
+  const rawPolys = [], fillFlags = [];
+  const none = c => !c || c === "none" || c === "transparent" || /rgba\([^)]*,\s*0\s*\)/.test(c);
+  const white = c => c === "white" || c === "#fff" || c === "#ffffff" || /rgb\(\s*255,\s*255,\s*255\s*\)/.test(c);
+  const geoms = live.querySelectorAll("path,line,polyline,polygon,rect,circle,ellipse");
+  for (const el of geoms) {
+    let filled = false;   // SVG 有非白色填充 = 实色区域；只有描边 = 轮廓线
+    let cs; try { cs = window.getComputedStyle(el); } catch (e){ cs = null; }
+    if (cs){
+      if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) continue;
+      const fill = (cs.fill || "").toLowerCase(), stroke = (cs.stroke || "").toLowerCase();
+      const hasFill = !none(fill) && !white(fill), hasStroke = !none(stroke) && !white(stroke);
+      if (!hasFill && !hasStroke) continue;             // 白底 / 不可见元素跳过
+      filled = hasFill;
+    }
+    let mat = null; try { const M = el.getCTM(); if (M && Rinv) mat = Rinv.multiply(M); } catch (e){ mat = null; }
+    // 自研解析逐子路径展平（绝不跨子路径连线），不再用 getPointAtLength 采样（巨路径会卡死）
+    for (const sub of svgGeomToSubpaths(el)) {
+      if (sub.length < 2) continue;
+      if (mat) for (let i = 0; i < sub.length; i++){
+        const x = sub[i][0], y = sub[i][1];
+        sub[i] = [mat.a * x + mat.c * y + mat.e, mat.b * x + mat.d * y + mat.f];
+      }
+      rawPolys.push(sub); fillFlags.push(filled);
+    }
+  }
+  mount.innerHTML = "";
+  if (!rawPolys.length) { alert("SVG 里没有找到可用的可见路径（支持 path / line / polyline / polygon / rect / circle / ellipse）"); return; }
+  // 按真实尺寸 1:1 导入（不缩放）：根元素声明物理单位时换算成 mm；否则 1 用户单位 = 1 mm
+  const k = svgUnitToMm(root);
+  if (k !== 1) for (const pl of rawPolys) for (const p of pl) { p[0] *= k; p[1] *= k; }
+  const L = addLayerFromPolys(name, "svg", rawPolys, false, fillFlags, true);
+  if (!L) return;
+  refreshLayerHeader();
+}
+// SVG 用户单位 → mm：声明物理单位（width="100mm" 等）按 viewBox 换算；否则 1 单位 = 1 mm（数字原样保留）
+function svgUnitToMm(root){
+  const m = ((root.getAttribute("width") || "") + "").trim().match(/^([\d.eE+-]+)\s*(mm|cm|in|pt|pc|px|%)?$/i);
+  if (!m) return 1;
+  const val = parseFloat(m[1]);
+  if (!isFinite(val) || val <= 0) return 1;
+  const unit = (m[2] || "px").toLowerCase();
+  const conv = { mm: val, cm: val * 10, in: val * 25.4, pt: val * 25.4 / 72, pc: val * 25.4 / 6, px: val * 25.4 / 96 };
+  if (!(unit in conv)) return 1;   // % 等未声明物理尺寸 → 不换算
+  const vb = ((root.getAttribute("viewBox") || "") + "").trim().split(/[\s,]+/).map(Number);
+  const vbW = (vb.length === 4 && isFinite(vb[2]) && vb[2] > 0) ? vb[2] : val;
+  return conv[unit] / vbW;
+}
+function escapeHtml(s){ return s.replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c])); }
+
+// ════════════════ 图片转轮廓工作台 ════════════════
+// 原 App 的黑白是「固定阈值 + 1px 边界」：拍照有光照渐变就整块糊掉，边缘全是锯齿。
+// 这里改成：灰度 → Otsu/自适应二值化 → 连通域去噪 → Moore 邻域轮廓追踪 → RDP 简化 + 平滑。
+const IW = {
+  img: null, w: 0, h: 0,
+  gray: null,      // Uint8Array 灰度
+  binary: null,    // Uint8Array 0/1（前景=1）
+  paths: [],       // 提取出的轮廓折线
+  view: "contour", mode: "contour",
+  timer: 0,
+};
+function imgEl(id){ return $(id); }
+
+function openImageWorkbench(file){
+  // 用 object URL 直接解码，避免 readAsDataURL 对大图的 base64 编解码开销（真机上会卡住）
+  const url = URL.createObjectURL(file);
+  const im = new Image();
+  const finish = () => { try { URL.revokeObjectURL(url); } catch(e){} };
+  im.onload = () => {
+    try {
+      // 限制到合理尺寸：太大手机算力吃紧，轮廓精度也用不了那么多
+      const MAX = 1600;
+      let w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+      const k = Math.min(1, MAX / Math.max(w, h));
+      w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const cx = c.getContext("2d", { willReadFrequently: true });
+      // 白底合成：透明 PNG 按白底处理，避免透明被当成黑色
+      cx.fillStyle = "#fff"; cx.fillRect(0, 0, w, h);
+      cx.drawImage(im, 0, 0, w, h);
+      let data; try { data = cx.getImageData(0, 0, w, h).data; }
+      catch(e){ finish(); alert("读取图片失败：" + e.message); return; }
+      IW.img = data; IW.w = w; IW.h = h;
+      IW.gray = rgbToGray(data, w, h);
+      imgEl("imgName").textContent = file.name;
+      imgEl("imgSize").textContent = `${im.naturalWidth||w}×${im.naturalHeight||h}`;
+      imgEl("imgModal").classList.add("show");
+      finish();
+      recomputeImage();
+    } catch(e){ finish(); alert("图片处理失败：" + (e && e.message ? e.message : e)); }
+  };
+  im.onerror = () => { finish(); alert("图片解码失败，请换一张 JPG / PNG"); };
+  im.src = url;
+}
+
+// 灰度：0.299R + 0.587G + 0.114B（接近人眼与 OpenCV CPU 灰度）
+function rgbToGray(data, w, h){
+  const g = new Uint8Array(w * h);
+  for (let i = 0, p = 0; i < g.length; i++, p += 4){
+    g[i] = (data[p] * 77 + data[p+1] * 150 + data[p+2] * 29) >> 8;
+  }
+  return g;
+}
+
+// Otsu 全局阈值：类间方差最大
+function otsuThreshold(gray){
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < gray.length; i++) hist[gray[i]]++;
+  const total = gray.length;
+  let sum = 0; for (let t = 0; t < 256; t++) sum += t * hist[t];
+  let sumB = 0, wB = 0, best = 0, thr = 127;
+  for (let t = 0; t < 256; t++){
+    wB += hist[t]; if (!wB) continue;
+    const wF = total - wB; if (!wF) break;
+    sumB += t * hist[t];
+    const mB = sumB / wB, mF = (sum - sumB) / wF;
+    const between = wB * wF * (mB - mF) * (mB - mF);
+    if (between > best){ best = between; thr = t; }
+  }
+  return thr;
+}
+
+// 盒式模糊（积分图 O(1)）：自适应阈值前先降噪，否则拍照噪点会被局部均值放大成碎线
+function boxBlur(gray, w, h, r){
+  if (r <= 0) return gray;
+  const integ = new Float64Array((w+1)*(h+1)), s = w+1;
+  for (let y = 1; y <= h; y++){
+    let row = 0;
+    for (let x = 1; x <= w; x++){ row += gray[(y-1)*w+(x-1)]; integ[y*s+x] = integ[(y-1)*s+x]+row; }
+  }
+  const out = new Uint8Array(w*h);
+  for (let y = 0; y < h; y++){
+    const y0=Math.max(0,y-r), y1=Math.min(h-1,y+r);
+    for (let x = 0; x < w; x++){
+      const x0=Math.max(0,x-r), x1=Math.min(w-1,x+r), area=(x1-x0+1)*(y1-y0+1);
+      const sum=integ[(y1+1)*s+(x1+1)]-integ[y0*s+(x1+1)]-integ[(y1+1)*s+x0]+integ[y0*s+x0];
+      out[y*w+x] = sum/area;
+    }
+  }
+  return out;
+}
+
+// 形态学开运算（3×3 腐蚀再膨胀）：去掉细长毛刺和孤立噪点，保留粗笔画
+function morphOpen(bin, w, h){
+  const er = new Uint8Array(w*h);
+  for (let y=1;y<h-1;y++) for (let x=1;x<w-1;x++){
+    const p=y*w+x;
+    er[p] = bin[p] && bin[p-1] && bin[p+1] && bin[p-w] && bin[p+w] && bin[p-w-1] && bin[p-w+1] && bin[p+w-1] && bin[p+w+1] ? 1 : 0;
+  }
+  const out = new Uint8Array(w*h);
+  for (let y=1;y<h-1;y++) for (let x=1;x<w-1;x++){
+    const p=y*w+x; let on=0;
+    for (let dy=-1;dy<=1&&!on;dy++) for (let dx=-1;dx<=1;dx++) if (er[p+dy*w+dx]){ on=1; break; }
+    out[p]=on;
+  }
+  return out;
+}
+
+// 自适应阈值（局部均值）：对拍照光照渐变鲁棒。用积分图 O(1) 求窗口均值。
+function adaptiveBinary(gray, w, h, block, bias){
+  const r = block >> 1;
+  const integ = new Float64Array((w + 1) * (h + 1));
+  const stride = w + 1;
+  for (let y = 1; y <= h; y++){
+    let row = 0;
+    for (let x = 1; x <= w; x++){
+      row += gray[(y - 1) * w + (x - 1)];
+      integ[y * stride + x] = integ[(y - 1) * stride + x] + row;
+    }
+  }
+  const out = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++){
+    const y0 = Math.max(0, y - r), y1 = Math.min(h - 1, y + r);
+    for (let x = 0; x < w; x++){
+      const x0 = Math.max(0, x - r), x1 = Math.min(w - 1, x + r);
+      const area = (y1 - y0 + 1) * (x1 - x0 + 1);
+      const sum = integ[(y1 + 1) * stride + (x1 + 1)] - integ[y0 * stride + (x1 + 1)]
+                - integ[(y1 + 1) * stride + x0] + integ[y0 * stride + x0];
+      // bias>0 表示「比周围暗多少才算前景」，所以是减号；用加号会把均匀背景整片误判为前景
+      out[y * w + x] = gray[y * w + x] < (sum / area - bias) ? 1 : 0;
+    }
+  }
+  return out;
+}
+
+// 连通域去噪：BFS 标记 8 邻域，小于阈值的块清掉。同时返回保留下来的像素数。
+function despeckle(bin, w, h, minPx){
+  const seen = new Uint8Array(w * h);
+  const stack = new Int32Array(w * h);
+  for (let s = 0; s < bin.length; s++){
+    if (!bin[s] || seen[s]) continue;
+    let sp = 0, count = 0; stack[sp++] = s; seen[s] = 1;
+    const comp = [];
+    while (sp){
+      const p = stack[--sp]; comp.push(p); count++;
+      const x = p % w, y = (p / w) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){
+        if (!dx && !dy) continue;
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const q = ny * w + nx;
+        if (bin[q] && !seen[q]){ seen[q] = 1; stack[sp++] = q; }
+      }
+    }
+    if (count < minPx) for (const q of comp) bin[q] = 0;
+  }
+}
+
+// Marching Squares：在二值图前景/背景交界处生成线段，再串成闭合折线（像素坐标）。
+// 每个 2×2 单元按 4 角取值查表连边中点；对角歧义（case 5/10）按中心保持前景连通。
+// 相比手写 Moore 邻域，对多连通块 / 孔 / 斜边都稳定，且不会漏边界。
+function traceContours(bin, w, h, maxPoints){
+  const at = (x, y) => (x >= 0 && y >= 0 && x < w && y < h) ? bin[y*w+x] : 0;
+  const segs = [];
+  for (let y = 0; y < h-1; y++){
+    for (let x = 0; x < w-1; x++){
+      const tl=at(x,y), tr=at(x+1,y), br=at(x+1,y+1), bl=at(x,y+1);
+      const c = (tl<<3)|(tr<<2)|(br<<1)|bl;
+      if (c === 0 || c === 15) continue;
+      const T=[x+0.5,y], R=[x+1,y+0.5], B=[x+0.5,y+1], L=[x,y+0.5];
+      const add=(a,b)=>segs.push([a,b]);
+      switch(c){
+        case 1: add(L,B); break;
+        case 2: add(B,R); break;
+        case 3: add(L,R); break;
+        case 4: add(T,R); break;
+        case 5: add(L,T); add(B,R); break;   // 对角：保持前景连通
+        case 6: add(T,B); break;
+        case 7: add(T,L); break;
+        case 8: add(T,L); break;
+        case 9: add(T,B); break;
+        case 10: add(T,R); add(L,B); break;  // 对角：保持前景连通
+        case 11: add(T,R); break;
+        case 12: add(L,R); break;
+        case 13: add(B,R); break;
+        case 14: add(L,B); break;
+      }
+    }
+  }
+  if (!segs.length) return [];
+  const key = p => (p[0]*2)+","+(p[1]*2);
+  const adj = new Map();
+  segs.forEach((s,i)=>{ for (const p of s){ const k=key(p); if(!adj.has(k)) adj.set(k,[]); adj.get(k).push(i); } });
+  const used = new Uint8Array(segs.length);
+  const paths = [];
+  for (let i = 0; i < segs.length; i++){
+    if (used[i]) continue;
+    used[i] = 1;
+    const first = segs[i], startKey = key(first[0]);
+    const pl = [first[0], first[1]];
+    let cur = first[1], guard = 0;
+    while (guard++ < segs.length){
+      if (key(cur) === startKey) break;              // 回到起点，闭合
+      const cand = (adj.get(key(cur)) || []).find(j => !used[j]);
+      if (cand === undefined) break;                  // 链断（不应发生，稳妥兜底）
+      used[cand] = 1;
+      const s = segs[cand];
+      cur = key(s[0]) === key(cur) ? s[1] : s[0];
+      pl.push(cur);
+    }
+    if (pl.length >= 4) paths.push(pl);
+    if (paths.reduce((n,p) => n+p.length, 0) >= maxPoints) break;
+  }
+  return paths;
+}
+
+// Ramer–Douglas–Peucker 折线简化（保留端点）
+function simplifyPath(pts, eps){
+  if (pts.length < 3 || eps <= 0) return pts;
+  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
+  const stack = [[0, pts.length - 1]];
+  while (stack.length){
+    const [a, b] = stack.pop();
+    if (b <= a + 1) continue;
+    const [ax, ay] = pts[a], [bx, by] = pts[b];
+    const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+    let far = -1, fd = eps * eps;
+    for (let i = a + 1; i < b; i++){
+      const [px, py] = pts[i];
+      let d2;
+      if (len2 < 1e-12) d2 = (px - ax) ** 2 + (py - ay) ** 2;
+      else {
+        const t = clamp(((px - ax) * dx + (py - ay) * dy) / len2, 0, 1);
+        d2 = (px - (ax + t * dx)) ** 2 + (py - (ay + t * dy)) ** 2;
+      }
+      if (d2 > fd){ fd = d2; far = i; }
+    }
+    if (far > 0){ keep[far] = 1; stack.push([a, far], [far, b]); }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
+
+// Chaikin 角切割平滑（闭合折线）；迭代次数少，能把 1px 台阶磨圆而不丢失外形
+function smoothClosed(pts, iters){
+  let cur = pts;
+  // 闭环：去掉与首点重合的末点，避免平滑时出现重复点
+  if (cur.length > 2 && Math.hypot(cur[0][0]-cur[cur.length-1][0], cur[0][1]-cur[cur.length-1][1]) < 1e-6) cur = cur.slice(0, -1);
+  for (let it = 0; it < iters; it++){
+    const out = [];
+    const n = cur.length;
+    for (let i = 0; i < n; i++){
+      const a = cur[i], b = cur[(i + 1) % n];
+      out.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25]);
+      out.push([a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]);
+    }
+    cur = out;
+  }
+  return cur;
+}
+
+// 等距重采样：让轮廓点沿弧长均匀分布。避免 RDP 后点疏密不均，
+// 既让曲线在预览里真正圆滑，也让激光走刀速度稳定。输入/输出均为闭合环（不重复首点）。
+function resampleClosed(pts, spacing){
+  if (pts.length < 3 || !isFinite(spacing) || spacing <= 0) return pts.slice();
+  const src = pts.slice();
+  if (Math.hypot(src[0][0] - src[src.length-1][0], src[0][1] - src[src.length-1][1]) < 1e-9) src.pop();
+  if (src.length < 3) return src;
+  const seg = []; let total = 0;
+  for (let i = 0; i < src.length; i++){
+    const a = src[i], b = src[(i+1) % src.length];
+    const len = Math.hypot(b[0]-a[0], b[1]-a[1]);
+    seg.push(len); total += len;
+  }
+  if (total < 1e-9) return src;
+  const count = Math.max(12, Math.round(total / spacing));
+  const out = []; let si = 0, acc = 0;
+  for (let k = 0; k < count; k++){
+    const target = k * total / count;
+    while (si < src.length - 1 && acc + seg[si] < target){ acc += seg[si]; si++; }
+    const t = seg[si] > 1e-9 ? (target - acc) / seg[si] : 0;
+    const a = src[si], b = src[(si+1) % src.length];
+    out.push([a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t]);
+  }
+  return out;
+}
+
+function pathLengthPx(pl){
+  let d = 0; for (let i = 1; i < pl.length; i++) d += Math.hypot(pl[i][0] - pl[i-1][0], pl[i][1] - pl[i-1][1]); return d;
+}
+
+function recomputeImage(){
+  if (!IW.gray) return;
+  const w = IW.w, h = IW.h;
+  const thMode = imgEl("imgThMode").value;
+  const manualTh = +imgEl("imgTh").value;
+  const block = +imgEl("imgBlock").value | 1;
+  const invert = imgEl("imgInvert").checked;
+  const despeck = imgEl("imgDespeckle").checked;
+  const mode = IW.mode;
+  // 统一先做轻度降噪：拍照噪点会被阈值放大成碎线，模糊一次能显著提升轮廓干净度
+  const blurred = boxBlur(IW.gray, w, h, 2);
+  const th = thMode === "manual" ? manualTh : otsuThreshold(blurred);
+  imgEl("imgThV").textContent = th;
+  imgEl("imgBlockV").textContent = block;
+  let bin;
+  if (thMode === "adaptive"){
+    bin = adaptiveBinary(blurred, w, h, block, 10);  // bias>0：只取「比局部均值暗」的像素
+  } else {
+    bin = new Uint8Array(w * h);
+    for (let i = 0; i < bin.length; i++) bin[i] = blurred[i] < th ? 1 : 0;
+  }
+  // 模式：contour 用前景；dark=黑区；light=白区（反转前景语义）
+  if (mode === "light") for (let i = 0; i < bin.length; i++) bin[i] = bin[i] ? 0 : 1;
+  if (invert) for (let i = 0; i < bin.length; i++) bin[i] = bin[i] ? 0 : 1;
+  if (despeck) despeckle(bin, w, h, Math.max(20, Math.round((w * h) / 3000)));  // 去孤立小斑（连通域面积）
+
+  const simplify = +imgEl("imgSimplify").value;
+  const smooth = +imgEl("imgSmooth").value;
+  const minLen = +imgEl("imgMinLen").value;
+  imgEl("imgSimplifyV").textContent = simplify;
+  imgEl("imgSmoothV").textContent = smooth;
+  imgEl("imgMinLenV").textContent = minLen;
+
+  let paths = traceContours(bin, w, h, 240000);
+  // 轮廓后处理：轻 RDP 只去像素台阶（不再二次简化），Chaikin 磨圆，
+  // 最后等距重采样让曲线真正圆滑、点距均匀（对预览和走刀都好）。
+  const eps = 0.4 + (simplify / 100) * 2.0;          // 0.4~2.4px，仅去台阶，绝不砍曲线
+  const spacing = 1.5 + (simplify / 100) * 3.5;      // 1.5~5px，简化越大点越稀
+  paths = paths.map(pl => {
+    let p = simplifyPath(pl, eps);
+    if (smooth > 0) p = smoothClosed(p, smooth);
+    if (p.length >= 3) p = resampleClosed(p, spacing);
+    p.push(p[0].slice());                              // 闭合
+    return p;
+  }).filter(pl => pl.length > 3 && pathLengthPx(pl) >= minLen);
+
+  IW.binary = bin; IW.paths = paths;
+  drawImageView();
+  const pts = paths.reduce((n, p) => n + p.length, 0);
+  imgEl("imgStat").textContent = `${paths.length} 条轮廓 · ${pts} 点 · ${mode === "contour" ? "仅描边" : "实色填充"}`;
+}
+
+function drawImageView(){
+  const cv = imgEl("imgCanvas"); if (!cv || !IW.gray) return;
+  const w = IW.w, h = IW.h;
+  cv.width = w; cv.height = h;
+  const g = cv.getContext("2d");
+  const view = IW.view;
+  if (view === "origin"){
+    g.putImageData(new ImageData(IW.img, w, h), 0, 0);
+  } else if (view === "binary"){
+    g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#000";
+    const bin = IW.binary;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (bin[y * w + x]) g.fillRect(x, y, 1, 1);
+  } else {
+    g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#efeaf4";
+    const bin = IW.binary;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (bin[y * w + x]) g.fillRect(x, y, 1, 1);
+    g.strokeStyle = "#7c3aed"; g.lineWidth = Math.max(1, Math.max(w, h) / 500); g.lineJoin = "round";
+    const solid = IW.mode !== "contour";
+    if (solid){
+      // 实色模式：所有区域轮廓一起 evenodd 填充，孔洞会被挖空，预览与最终出光一致
+      g.beginPath();
+      for (const pl of IW.paths){
+        if (pl.length < 2) continue;
+        g.moveTo(pl[0][0], pl[0][1]);
+        for (let i = 1; i < pl.length; i++) g.lineTo(pl[i][0], pl[i][1]);
+        g.closePath();
+      }
+      g.fillStyle = "rgba(124,58,237,.34)"; g.fill("evenodd");
+    }
+    for (const pl of IW.paths){
+      if (pl.length < 2) continue;
+      g.beginPath(); g.moveTo(pl[0][0], pl[0][1]);
+      for (let i = 1; i < pl.length; i++) g.lineTo(pl[i][0], pl[i][1]);
+      g.stroke();
+    }
+  }
+}
+
+function scheduleImageRecompute(){
+  clearTimeout(IW.timer);
+  IW.timer = setTimeout(recomputeImage, 90);
+}
+
+function applyImageToLayer(){
+  if (!IW.paths || !IW.paths.length){ alert("没有提取到轮廓：试试调低阈值、切换“自适应”，或勾选反色"); return; }
+  const tw = clamp(+imgEl("imgTargetW").value || 60, 5, 300);
+  // 把像素折线按目标宽度缩放到 mm 单位
+  const scale = tw / Math.max(IW.w, IW.h);
+  const polys = IW.paths.map(pl => pl.map(([x, y]) => [x * scale, y * scale]));
+  const solid = IW.mode !== "contour";   // 黑色/浅色区域 = 实色填充；轮廓线 = 仅描边
+  const label = solid ? (IW.mode === "dark" ? "实色·黑区" : "实色·浅区") : "轮廓线";
+  const name = (imgEl("imgName").textContent || "图片").replace(/\.[^.]+$/, "") + " · " + label;
+  const L = addLayerFromPolys(name, "image", polys, false, IW.paths.map(() => solid));
+  imgEl("imgModal").classList.remove("show");
+  if (L){ L.local.targetW = tw; refreshLayerHeader(); }
+}
+
+function bindImageWorkbench(){
+  imgEl("btnPickImg").onclick = () => imgEl("imgInput").click();
+  imgEl("btnPickVec").onclick = () => imgEl("fileInput").click();
+  imgEl("imgInput").onchange = e => { if (e.target.files[0]) openImageWorkbench(e.target.files[0]); e.target.value = ""; };
+  imgEl("imgCancel").onclick = () => imgEl("imgModal").classList.remove("show");
+  imgEl("imgApply").onclick = applyImageToLayer;
+  imgEl("imgThMode").onchange = () => {
+    const m = imgEl("imgThMode").value;
+    imgEl("imgThRow").style.display = m === "manual" ? "" : "none";
+    imgEl("imgBlockRow").style.display = m === "adaptive" ? "" : "none";
+    scheduleImageRecompute();
+  };
+  ["imgTh", "imgBlock", "imgSimplify", "imgSmooth", "imgMinLen"].forEach(id => {
+    const el = imgEl(id); if (el) el.addEventListener("input", scheduleImageRecompute);
+  });
+  ["imgInvert", "imgDespeckle"].forEach(id => { const el = imgEl(id); if (el) el.addEventListener("change", scheduleImageRecompute); });
+  imgEl("imgMode").querySelectorAll("button").forEach(b => b.onclick = () => {
+    imgEl("imgMode").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    IW.mode = b.dataset.mode; scheduleImageRecompute();
+  });
+  document.querySelectorAll(".img-tabs button").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".img-tabs button").forEach(x => x.classList.toggle("on", x === b));
+    IW.view = b.dataset.view; drawImageView();
+  });
+  imgEl("imgThRow").style.display = "none";
+}
+
+// ════════════════ 文本输入工作台（MiSans 多字重） ════════════════
+// 默认字体 MiSans：优先从 ui/fonts/ 加载 ttf 做真矢量轮廓；缺字体时用系统 MiSans 描摹兜底。
+const TEXT_W = {
+  timer: 0,
+  view: "result",
+  mode: "solid",
+  align: "left",
+  weight: "Regular",
+  font: null,          // 当前字重的 LSFont（或 null = 描摹模式）
+  fontSrc: "",         // "ttf" | "trace"
+  polys: [],
+  widthMm: 0,
+  heightMm: 0,
+};
+const MISANS_WEIGHTS = [
+  { id: "ExtraLight", label: "特细 ExtraLight", file: "MiSans-ExtraLight.ttf", css: '"MiSans ExtraLight","MiSans",sans-serif', w: 200 },
+  { id: "Light",      label: "细 Light",        file: "MiSans-Light.ttf",      css: '"MiSans Light","MiSans",sans-serif',      w: 300 },
+  { id: "Normal",     label: "标准 Normal",     file: "MiSans-Normal.ttf",     css: '"MiSans Normal","MiSans",sans-serif',     w: 400 },
+  { id: "Regular",    label: "常规 Regular",    file: "MiSans-Regular.ttf",    css: '"MiSans",sans-serif',                     w: 400, def: true },
+  { id: "Medium",     label: "中黑 Medium",     file: "MiSans-Medium.ttf",     css: '"MiSans Medium","MiSans",sans-serif',     w: 500 },
+  { id: "Demibold",   label: "次粗 Demibold",   file: "MiSans-Demibold.ttf",   css: '"MiSans Demibold","MiSans",sans-serif',   w: 600 },
+  { id: "Semibold",   label: "半粗 Semibold",   file: "MiSans-Semibold.ttf",   css: '"MiSans Semibold","MiSans",sans-serif',   w: 600 },
+  { id: "Bold",       label: "粗 Bold",         file: "MiSans-Bold.ttf",       css: '"MiSans",sans-serif',                     w: 700 },
+  { id: "Heavy",      label: "黑 Heavy",        file: "MiSans-Heavy.ttf",      css: '"MiSans Heavy","MiSans",sans-serif',      w: 900 },
+];
+const _fontCache = Object.create(null);
+
+async function loadMisansFont(weightId){
+  if (weightId in _fontCache) return _fontCache[weightId];
+  const spec = MISANS_WEIGHTS.find(w => w.id === weightId) || MISANS_WEIGHTS.find(w => w.def);
+  if (typeof LSFont === "undefined") { _fontCache[weightId] = null; return null; }
+  const bases = ["fonts/", "./fonts/", "ui/fonts/", "../ui/fonts/"];
+  let font = null;
+  for (const b of bases){
+    try { font = await LSFont.load(b + spec.file); break; } catch (e) { /* next */ }
+  }
+  // 不借用其他字重的字形，缺文件就走系统字体描摹，保证字重正确
+  _fontCache[weightId] = font;
+  return font;
+}
+
+function textPolysFromTrace(text, opts){
+  const density = 9;
+  const sizePx = Math.max(8, opts.sizeMm * density);
+  const lines = String(text).replace(/\r\n?/g, "\n").split("\n");
+  const lineH = (opts.lineHeightMm || opts.sizeMm * 1.35) * density;
+  const trackPx = (opts.letterSpacingMm || 0) * density;
+  const css = opts.css || '"MiSans",sans-serif';
+  const weight = opts.weight || 400;
+  const cv = document.createElement("canvas");
+  const g = cv.getContext("2d");
+  const setFont = () => { g.font = `${weight} ${sizePx}px ${css}`; };
+  setFont();
+  const widths = lines.map(line => {
+    let w = 0;
+    for (const ch of line) w += g.measureText(ch).width + trackPx;
+    return Math.max(0, w - trackPx);
+  });
+  const maxW = Math.max(1, ...widths);
+  const pad = sizePx * 0.45;
+  cv.width = Math.ceil(maxW + pad * 2);
+  cv.height = Math.ceil((lines.length - 1) * lineH + sizePx * 1.7 + pad * 2);
+  setFont();
+  g.fillStyle = "#000";
+  g.textBaseline = "alphabetic";
+  for (let li = 0; li < lines.length; li++){
+    const y = pad + sizePx * 1.15 + li * lineH;
+    const dx = opts.align === "center" ? (maxW - widths[li]) / 2
+      : opts.align === "right" ? (maxW - widths[li]) : 0;
+    let x = pad + dx;
+    for (const ch of lines[li]){
+      g.fillText(ch, x, y);
+      x += g.measureText(ch).width + trackPx;
+    }
+  }
+  const img = g.getImageData(0, 0, cv.width, cv.height);
+  const bin = new Uint8Array(cv.width * cv.height);
+  for (let i = 0; i < bin.length; i++) bin[i] = img.data[i * 4 + 3] > 128 ? 1 : 0;
+  let paths = traceContours(bin, cv.width, cv.height, 24000);
+  paths = paths.map(pl => smoothClosed(pl, 1)).filter(pl => pl.length >= 3);
+  const scale = 1 / density;
+  return {
+    polys: paths.map(pl => pl.map(([x, y]) => [x * scale, y * scale])),
+    widthMm: cv.width * scale,
+    heightMm: cv.height * scale,
+    src: "trace",
+  };
+}
+
+async function computeTextPolys(){
+  const text = ($("textInput").value || "").replace(/\s+$/, "");
+  const sizeMm = clamp(+$("textSize").value || 10, 2, 60);
+  const letterSpacingMm = +$("textTrack").value || 0;
+  const lineHeightMm = sizeMm * clamp(+$("textLead").value || 1.35, 0.8, 2.4);
+  const align = TEXT_W.align;
+  const spec = MISANS_WEIGHTS.find(w => w.id === TEXT_W.weight) || MISANS_WEIGHTS.find(w => w.def);
+  if (!text.trim()){
+    TEXT_W.polys = []; TEXT_W.widthMm = 0; TEXT_W.heightMm = 0;
+    TEXT_W.font = null; TEXT_W.fontSrc = "";
+    return;
+  }
+  const font = await loadMisansFont(TEXT_W.weight);
+  TEXT_W.font = font;
+  if (font && font.layout){
+    const r = font.layout(text, { sizeMm, letterSpacingMm, lineHeightMm, align });
+    TEXT_W.polys = r.polys;
+    TEXT_W.widthMm = r.widthMm;
+    TEXT_W.heightMm = r.heightMm;
+    TEXT_W.fontSrc = "ttf";
+  } else {
+    const r = textPolysFromTrace(text, {
+      sizeMm, letterSpacingMm, lineHeightMm, align,
+      css: spec.css, weight: spec.w,
+    });
+    TEXT_W.polys = r.polys;
+    TEXT_W.widthMm = r.widthMm;
+    TEXT_W.heightMm = r.heightMm;
+    TEXT_W.fontSrc = "trace";
+  }
+}
+
+function drawTextPreview(){
+  const cv = $("textCanvas"); if (!cv) return;
+  const polys = TEXT_W.polys || [];
+  const padMm = Math.max(2, (TEXT_W.heightMm || 10) * 0.12);
+  const wMm = Math.max(1, TEXT_W.widthMm) + padMm * 2;
+  const hMm = Math.max(1, TEXT_W.heightMm) + padMm * 2;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const cssW = Math.min(560, Math.max(240, cv.parentElement ? cv.parentElement.clientWidth - 2 : 400));
+  const cssH = Math.round(cssW * hMm / wMm);
+  cv.style.width = cssW + "px";
+  cv.style.height = cssH + "px";
+  cv.width = Math.round(cssW * dpr);
+  cv.height = Math.round(cssH * dpr);
+  const g = cv.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, cssW, cssH);
+  // 背景
+  const T = getComputedStyle(document.documentElement);
+  g.fillStyle = T.getPropertyValue("--inset").trim() || "#1a181b";
+  g.fillRect(0, 0, cssW, cssH);
+  const k = cssW / wMm;
+  const ox = padMm * k, oy = padMm * k;
+  const solid = TEXT_W.mode !== "contour";
+  const accent = (T.getPropertyValue("--accent").trim() || "#d9b9ff");
+  const toRGB = (hex) => {
+    const h = hex.replace("#", "").trim();
+    if (h.length === 3) return `${parseInt(h[0]+h[0],16)},${parseInt(h[1]+h[1],16)},${parseInt(h[2]+h[2],16)}`;
+    if (h.length >= 6) return `${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)}`;
+    return "217,185,255";
+  };
+  const rgb = toRGB(accent);
+  if (!polys.length){
+    g.fillStyle = `rgba(${rgb},.35)`;
+    g.font = "12px sans-serif";
+    g.fillText("输入文字后在此预览", 16, 28);
+    return;
+  }
+  g.save();
+  g.translate(ox, oy);
+  g.scale(k, k);
+  g.beginPath();
+  for (const pl of polys){
+    if (pl.length < 2) continue;
+    g.moveTo(pl[0][0], pl[0][1]);
+    for (let i = 1; i < pl.length; i++) g.lineTo(pl[i][0], pl[i][1]);
+    g.closePath();
+  }
+  if (solid){
+    g.fillStyle = `rgba(${rgb},.34)`;
+    g.fill("evenodd");
+  }
+  g.strokeStyle = `rgba(${rgb},.95)`;
+  g.lineWidth = Math.max(0.12, 1.2 / k);
+  g.lineJoin = "round";
+  if (TEXT_W.view === "outline" || !solid) g.stroke();
+  else g.stroke();
+  g.restore();
+}
+
+function updateTextStat(){
+  const n = (TEXT_W.polys || []).length;
+  const pts = (TEXT_W.polys || []).reduce((a, p) => a + p.length, 0);
+  const src = TEXT_W.fontSrc === "ttf" ? "MiSans 矢量轮廓" : TEXT_W.fontSrc === "trace" ? "系统字体描摹" : "–";
+  $("textStat").textContent = n ? `${n} 条轮廓 · ${pts} 点 · ${src}` : "等待输入…";
+  $("textFontTag").textContent = TEXT_W.fontSrc === "ttf"
+    ? `MiSans · ${(MISANS_WEIGHTS.find(w => w.id === TEXT_W.weight) || {}).label || TEXT_W.weight}`
+    : `MiSans · ${(MISANS_WEIGHTS.find(w => w.id === TEXT_W.weight) || {}).label || TEXT_W.weight} · 描摹`;
+  $("textHint").textContent = TEXT_W.fontSrc === "ttf"
+    ? "已从字体文件提取真矢量轮廓，曲线与设备走刀一致"
+    : "未找到 fonts/ 下的 MiSans 字体文件，当前用系统字体高精度描摹（Windows 装有 MiSans 时效果一致）";
+}
+
+function scheduleTextRecompute(){
+  clearTimeout(TEXT_W.timer);
+  TEXT_W.timer = setTimeout(async () => {
+    await computeTextPolys();
+    drawTextPreview();
+    updateTextStat();
+  }, 70);
+}
+
+function openTextWorkbench(){
+  const m = $("textModal"); if (!m) return;
+  m.classList.add("show");
+  if (!$("textInput").value) $("textInput").value = "激光雕刻";
+  scheduleTextRecompute();
+  setTimeout(() => { try { $("textInput").focus(); $("textInput").select(); } catch(e){} }, 50);
+}
+
+function applyTextToLayer(){
+  const text = ($("textInput").value || "").trim();
+  if (!text){ alert("请先输入要雕刻的文字"); return; }
+  if (!TEXT_W.polys || !TEXT_W.polys.length){
+    alert("没有生成轮廓：请检查文字内容，或稍后重试（描摹模式需要浏览器 Canvas）");
+    return;
+  }
+  let polys = TEXT_W.polys.map(pl => pl.map(p => [p[0], p[1]]));
+  const tw = +$("textTargetW").value || 0;
+  if (tw > 0 && TEXT_W.widthMm > 0.01){
+    const s = tw / TEXT_W.widthMm;
+    polys = polys.map(pl => pl.map(([x, y]) => [x * s, y * s]));
+  }
+  const solid = TEXT_W.mode !== "contour";
+  const weight = TEXT_W.weight;
+  const first = text.split(/\r?\n/)[0].slice(0, 12) || "文本";
+  const name = `${first} · MiSans ${weight}${solid ? " 实色" : " 轮廓"}`;
+  const L = addLayerFromPolys(name, "text", polys, false, polys.map(() => solid));
+  $("textModal").classList.remove("show");
+  if (L){ L.local.text = text; L.local.font = "MiSans " + weight; refreshLayerHeader(); }
+}
+
+function bindTextWorkbench(){
+  const pick = $("btnPickText");
+  if (pick) pick.onclick = openTextWorkbench;
+  $("textCancel").onclick = () => $("textModal").classList.remove("show");
+  $("textApply").onclick = applyTextToLayer;
+  $("textModal").onclick = e => { if (e.target === $("textModal")) $("textModal").classList.remove("show"); };
+
+  // 字重下拉
+  const wsel = $("textWeight");
+  wsel.innerHTML = MISANS_WEIGHTS.map(w =>
+    `<option value="${w.id}"${w.def ? " selected" : ""}>${w.label}</option>`).join("");
+  const fsel = $("textFamily");
+  fsel.innerHTML = `<option value="misans" selected>MiSans（默认）</option>`;
+  fsel.disabled = true;
+  fsel.title = "当前版本内置 MiSans 字族";
+
+  wsel.onchange = () => {
+    TEXT_W.weight = wsel.value;
+    // 预取相邻字重，切换更跟手
+    const idx = MISANS_WEIGHTS.findIndex(w => w.id === TEXT_W.weight);
+    [MISANS_WEIGHTS[idx - 1], MISANS_WEIGHTS[idx + 1]].forEach(w => { if (w) loadMisansFont(w.id); });
+    scheduleTextRecompute();
+  };
+  $("textInput").addEventListener("input", scheduleTextRecompute);
+  ["textSize", "textTrack", "textLead"].forEach(id => {
+    const el = $(id);
+    el.addEventListener("input", () => {
+      $("textSizeV").textContent = (+$("textSize").value || 0).toFixed(1).replace(/\.0$/, "");
+      $("textTrackV").textContent = (+$("textTrack").value || 0).toFixed(1).replace(/\.0$/, "");
+      $("textLeadV").textContent = (+$("textLead").value || 1.35).toFixed(2);
+      scheduleTextRecompute();
+    });
+  });
+  $("textTargetW").addEventListener("change", () => {});
+  $("textAlign").querySelectorAll("button").forEach(b => b.onclick = () => {
+    $("textAlign").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    TEXT_W.align = b.dataset.align;
+    scheduleTextRecompute();
+  });
+  $("textMode").querySelectorAll("button").forEach(b => b.onclick = () => {
+    $("textMode").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    TEXT_W.mode = b.dataset.mode;
+    drawTextPreview();
+    updateTextStat();
+  });
+  $("textTabs").querySelectorAll("button").forEach(b => b.onclick = () => {
+    $("textTabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    TEXT_W.view = b.dataset.view;
+    drawTextPreview();
+  });
+
+  // 打开时预热常用字重
+  setTimeout(() => { loadMisansFont("Regular"); loadMisansFont("Bold"); }, 200);
+}
+
+// ── DXF ──────────────────────────────────────────────────────────────
+function dxfArcSteps(spanRad, rmax){
+  // 弦高误差 0.02mm 的自适应细分（结果不小于原固定密度）
+  const dth = 2 * Math.acos(Math.max(-1, Math.min(1, 1 - 0.02 / Math.max(rmax, 1e-6))));
+  return Math.max(2, Math.min(4096, Math.ceil(Math.abs(spanRad) / Math.max(dth, 1e-3))));
+}
+function dxfBulge(p1, p2, bulge, out){
+  if (!bulge || Math.abs(bulge) < 1e-9) { out.push([p2.x, p2.y]); return; }
+  const theta = 4 * Math.atan(bulge);
+  const dx = p2.x - p1.x, dy = p2.y - p1.y, chord = Math.hypot(dx, dy);
+  if (chord < 1e-9) return;
+  const r = chord / (2 * Math.sin(theta / 2));
+  const h = (chord / 2) / Math.tan(theta / 2);
+  const nx = -dy / chord, ny = dx / chord;
+  const cx = (p1.x + p2.x) / 2 + nx * h, cy = (p1.y + p2.y) / 2 + ny * h;
+  const a0 = Math.atan2(p1.y - cy, p1.x - cx);
+  const steps = Math.max(6, dxfArcSteps(theta, Math.abs(r)));
+  for (let k = 1; k <= steps; k++) { const a = a0 + theta * k / steps; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+}
+function dxfPoly(verts, closed, out){
+  if (verts.length < 2) return;
+  const pl = [[verts[0].x, verts[0].y]];
+  for (let i = 1; i < verts.length; i++) dxfBulge(verts[i-1], verts[i], verts[i-1].b || 0, pl);
+  if (closed) {
+    dxfBulge(verts[verts.length-1], verts[0], verts[verts.length-1].b || 0, pl);
+    if (Math.hypot(pl[0][0]-pl[pl.length-1][0], pl[0][1]-pl[pl.length-1][1]) < 1e-9) pl.pop();
+  }
+  if (pl.length > 1) out.push(pl);
+}
+// ── SPLINE 真样条求值（de Boor，支持有理 NURBS）────────────────────────
+// 旧实现把控制点当折线顶点连直线 → "直边没有弧度"；这里按结点向量真实求值。
+function deBoorPoint(p, U, Q, t){
+  // Q[i] = [x*w, y*w, w]（齐次坐标）；U 结点向量，p 次数
+  const C = Q.length;
+  let k = C - 1;
+  for (let i = p; i < C; i++) { if (t < U[i + 1] || i === C - 1) { k = i; break; } }
+  const d = [];
+  for (let j = 0; j <= p; j++) d[j] = Q[k - p + j].slice();
+  for (let r = 1; r <= p; r++){
+    for (let j = p; j >= r; j--){
+      const i = k - p + j;
+      const den = U[i + p - r + 1] - U[i];
+      const a = den > 0 ? (t - U[i]) / den : 0;
+      d[j] = [
+        d[j-1][0] + a * (d[j][0] - d[j-1][0]),
+        d[j-1][1] + a * (d[j][1] - d[j-1][1]),
+        d[j-1][2] + a * (d[j][2] - d[j-1][2]),
+      ];
+    }
+  }
+  const w = d[p][2] || 1;
+  return [d[p][0] / w, d[p][1] / w];
+}
+function catmullRomPoly(pts){
+  // 仅 fit 点时的平滑插值（过所有点，C1 连续）
+  if (pts.length < 2) return null;
+  if (pts.length === 2) return [pts[0].slice(), pts[1].slice()];
+  const P = [pts[0], ...pts, pts[pts.length - 1]];
+  const out = [pts[0].slice()];
+  for (let i = 1; i < P.length - 2; i++){
+    const p0 = P[i-1], p1 = P[i], p2 = P[i+1], p3 = P[i+2];
+    const segLen = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+    const steps = Math.max(2, Math.min(64, Math.ceil(segLen / 0.35) + 1));
+    for (let s = 1; s <= steps; s++){
+      const t = s / steps, t2 = t * t, t3 = t2 * t;
+      out.push([
+        0.5 * (2*p1[0] + (-p0[0]+p2[0])*t + (2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2 + (-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),
+        0.5 * (2*p1[1] + (-p0[1]+p2[1])*t + (2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2 + (-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3),
+      ]);
+    }
+  }
+  return out;
+}
+function dxfSplinePoly(degree, ctrl, knots, weights, flag, fit){
+  if (ctrl.length >= 2){
+    const p = Math.max(1, Math.min(11, degree || 3, ctrl.length - 1));
+    const C = ctrl.map(c => c.slice());
+    let W = (weights && weights.length === ctrl.length) ? weights.slice() : null;
+    let U = knots.slice();
+    const periodic = !!((flag & 2) || (flag & 1));
+    if (periodic && C.length > p){
+      // 周期/闭合：包一层控制点并延长结点向量，近似光滑闭合
+      for (let i = 0; i < p; i++){ C.push(C[i].slice()); if (W) W.push(W[i]); }
+      if (U.length){
+        const step = (U[U.length - 1] - U[0]) / Math.max(1, U.length - 1) || 1;
+        while (U.length < C.length + p + 1) U.push(U[U.length - 1] + step);
+      }
+    }
+    // 结点向量不合法（数量不符/非递增）→ 退回钳位均匀结点
+    let ok = U.length === C.length + p + 1;
+    if (ok) for (let i = 1; i < U.length; i++) if (U[i] < U[i-1] - 1e-12) { ok = false; break; }
+    if (!ok){
+      U = [];
+      for (let i = 0; i < C.length + p + 1; i++)
+        U.push(i <= p ? 0 : (i >= C.length ? 1 : (i - p) / (C.length - p)));
+    }
+    const u0 = U[p], u1 = U[C.length];
+    if (!(u1 > u0)) return catmullRomPoly(fit);
+    let plen = 0;
+    for (let i = 1; i < C.length; i++) plen += Math.hypot(C[i][0] - C[i-1][0], C[i][1] - C[i-1][1]);
+    const N = Math.max(8, Math.min(8000, Math.ceil(plen / 0.3)));
+    // 结点处也取样，保留重复结点处的角点
+    const breaks = [];
+    for (let i = p; i < C.length; i++) if (U[i] > u0 + 1e-12 && U[i] < u1 - 1e-12) breaks.push(U[i]);
+    breaks.sort((a, b) => a - b);
+    const ts = [u0, ...breaks, u1];
+    const Q = C.map((c, i) => W ? [c[0] * W[i], c[1] * W[i], W[i]] : [c[0], c[1], 1]);
+    const pts = [deBoorPoint(p, U, Q, u0)];
+    for (let s = 0; s < ts.length - 1; s++){
+      const seg = ts[s+1] - ts[s];
+      const steps = Math.max(1, Math.ceil(N * seg / (u1 - u0)));
+      for (let k = 1; k <= steps; k++) pts.push(deBoorPoint(p, U, Q, ts[s] + seg * k / steps));
+    }
+    if (flag & 1){
+      const a = pts[0], b = pts[pts.length - 1];
+      if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-9) pts.push([a[0], a[1]]);
+    }
+    return pts;
+  }
+  return catmullRomPoly(fit);
+}
+// ── INSERT 块引用的 2×3 仿射矩阵 ───────────────────────────────────────
+function dxfMat(dx, dy, sx, sy, rotDeg){
+  const s = Math.sin(rotDeg * Math.PI / 180), c = Math.cos(rotDeg * Math.PI / 180);
+  return [c * sx, s * sx, -s * sy, c * sy, dx, dy];   // 先缩放、再旋转、后平移
+}
+function dxfMatMul(m1, m2){  // m1 ∘ m2（先 m2 后 m1）
+  return [
+    m1[0]*m2[0] + m1[2]*m2[1], m1[1]*m2[0] + m1[3]*m2[1],
+    m1[0]*m2[2] + m1[2]*m2[3], m1[1]*m2[2] + m1[3]*m2[3],
+    m1[0]*m2[4] + m1[2]*m2[5] + m1[4], m1[1]*m2[4] + m1[3]*m2[5] + m1[5],
+  ];
+}
+function dxfMatApply(m, x, y){ return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; }
+function parseDxfPaths(text){
+  const raw = text.split(/\r?\n/);
+  const pairs = [];
+  for (let i = 0; i + 1 < raw.length; i += 2) { const c = parseInt(raw[i].trim(), 10); if (!isNaN(c)) pairs.push([c, raw[i+1].trim()]); }
+  // 收集 BLOCKS 段（块定义）与 ENTITIES 段（实体）
+  const blocks = Object.create(null);
+  let ents = [];
+  let section = "", inBlk = false, blkName = "?", blkEnts = null, cur = null;
+  const pushCur = () => {
+    if (!cur) return;
+    if (cur.type === "BLOCK"){
+      // 块头本身不是几何：只取块名（2 码）
+      for (const [cc, vv] of cur.d) if (cc === 2) { if (blkName === "?") blkName = vv; break; }
+    } else if (section === "ENTITIES") ents.push(cur);
+    else if (inBlk && blkEnts) blkEnts.push(cur);
+    cur = null;
+  };
+  for (let i = 0; i < pairs.length; i++){
+    const [c, v] = pairs[i];
+    if (c === 0){
+      const nm = v.toUpperCase();
+      if (nm === "SECTION"){
+        pushCur();
+        section = (pairs[i+1] && pairs[i+1][0] === 2) ? pairs[i+1][1].toUpperCase() : "";
+        inBlk = false; i++; continue;
+      }
+      if (nm === "ENDSEC"){ pushCur(); inBlk = false; blkEnts = null; section = ""; continue; }
+      if (nm === "EOF") break;
+      if (nm === "BLOCK" && section === "BLOCKS"){
+        pushCur();
+        blkName = "?"; blkEnts = []; inBlk = true;
+        cur = { type: "BLOCK", d: [] }; continue;   // 块头单独累积，仅用于取名
+      }
+      if (nm === "ENDBLK"){
+        pushCur();
+        if (blkName !== "?" && blkEnts) blocks[blkName] = blkEnts;
+        inBlk = false; blkEnts = null; continue;
+      }
+      if (section === "ENTITIES" || inBlk){ pushCur(); cur = { type: nm, d: [] }; }
+      continue;
+    }
+    if (cur) cur.d.push([c, v]);
+  }
+  pushCur();
+  const out = [];
+  const num = (d, code, def = 0) => { const a = d.find(p => p[0] === code); return a !== undefined ? (parseFloat(a[1]) || 0) : def; };
+  // 实体/块内容 → 多段线（块内几何经 INSERT 变换后并入）
+  function collect(list, xf, depth){
+    for (let k = 0; k < list.length; k++){
+      const e = list[k], d = e.d, t = e.type;
+      const add = pl => {
+        if (!pl || pl.length < 2) return;
+        out.push(xf ? pl.map(p => dxfMatApply(xf, p[0], p[1])) : pl);
+      };
+      const addAll = arr => { for (const pl of arr) add(pl); };
+      if (t === "LINE") {
+        add([[num(d,10), num(d,20)], [num(d,11), num(d,21)]]);
+      } else if (t === "LWPOLYLINE") {
+        const verts = []; let v = null;
+        for (const [code, val] of d) {
+          if (code === 10) { v = { x: parseFloat(val) || 0, y: 0, b: 0 }; verts.push(v); }
+          else if (code === 20 && v) v.y = parseFloat(val) || 0;
+          else if (code === 42 && v) v.b = parseFloat(val) || 0;
+        }
+        const tmp = []; dxfPoly(verts, (num(d,70) & 1) === 1, tmp); addAll(tmp);
+      } else if (t === "POLYLINE") {
+        const closed = (num(d,70) & 1) === 1; const verts = [];
+        let j = k + 1;
+        for (; j < list.length && list[j].type === "VERTEX"; j++) {
+          const vd = list[j].d;
+          verts.push({ x: num(vd,10), y: num(vd,20), b: num(vd,42) });
+        }
+        k = j - 1;
+        const tmp = []; dxfPoly(verts, closed, tmp); addAll(tmp);
+      } else if (t === "CIRCLE" || t === "ARC") {
+        const cx = num(d,10), cy = num(d,20), r = num(d,40);
+        if (r <= 0) continue;
+        let a0 = 0, a1 = 360;
+        if (t === "ARC") { a0 = num(d,50); a1 = num(d,51); if (a1 <= a0) a1 += 360; }
+        const spanRad = Math.abs(a1 - a0) * Math.PI / 180;
+        const n = Math.max(12, dxfArcSteps(spanRad, r));
+        const pl = [];
+        for (let q = 0; q <= n; q++) { const a = (a0 + (a1 - a0) * q / n) * Math.PI / 180; pl.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+        add(pl);
+      } else if (t === "ELLIPSE") {
+        const cx = num(d,10), cy = num(d,20), mx = num(d,11), my = num(d,21), ratio = num(d,40, 1);
+        let st = num(d,41, 0), en = num(d,42, Math.PI * 2); if (en <= st) en += Math.PI * 2;
+        const rmax = Math.hypot(mx, my) * Math.max(1, ratio);
+        const n = Math.max(72, dxfArcSteps(en - st, rmax)), pl = [];
+        for (let q = 0; q <= n; q++) {
+          const a = st + (en - st) * q / n, c = Math.cos(a), s2 = Math.sin(a);
+          pl.push([cx + mx*c - my*s2*ratio, cy + my*c + mx*s2*ratio]);
+        }
+        add(pl);
+      } else if (t === "SPLINE") {
+        const ctrl = [], fit = [], knots = [], weights = [];
+        let x = null, fx = null, degree = 3, flag = 0;
+        for (const [code, val] of d) {
+          if (code === 10) x = parseFloat(val) || 0;
+          else if (code === 20 && x !== null) { ctrl.push([x, parseFloat(val) || 0]); x = null; }
+          else if (code === 11) fx = parseFloat(val) || 0;
+          else if (code === 21 && fx !== null) { fit.push([fx, parseFloat(val) || 0]); fx = null; }
+          else if (code === 40) knots.push(parseFloat(val) || 0);
+          else if (code === 41) weights.push(parseFloat(val) || 1);
+          else if (code === 71) degree = parseInt(val) || 3;
+          else if (code === 70) flag = parseInt(val) || 0;
+        }
+        add(dxfSplinePoly(degree, ctrl, knots, weights, flag, fit));
+      } else if (t === "INSERT" && depth < 8) {
+        // 块引用：按名字展开 BLOCKS 里的几何，叠加平移/缩放/旋转
+        let bname = "";
+        for (const [code, val] of d) if (code === 2) { bname = val; break; }
+        const blk = blocks[bname];
+        if (blk && blk.length){
+          const ins = dxfMat(num(d,10), num(d,20), num(d,41,1) || 1, num(d,42,1) || 1, num(d,50,0));
+          collect(blk, xf ? dxfMatMul(xf, ins) : ins, depth + 1);
+        }
+      }
+    }
+  }
+  collect(ents, null, 0);
+  return out;
+}
+function importDxfText(text, name){
+  let raw = parseDxfPaths(text);
+  if (!raw || !raw.length) { alert("DXF 中未找到可用图元\n支持：LINE / LWPOLYLINE / POLYLINE（含 bulge 圆弧）/ CIRCLE / ARC / ELLIPSE / SPLINE（真样条求值）/ INSERT（块引用展开）"); return; }
+  const L = addLayerFromPolys(name, "dxf", raw, true, null, true);
+  if (!L) { alert("DXF 解析结果为空"); return; }
+  refreshLayerHeader();
+}
+
+// ── 项目保存 / 打开（JSON 序列化所有图层与变换）────────────────────────
+function serializeProject(){
+  return {
+    format: "LaserStudioProject",
+    version: 1,
+    savedAt: new Date().toISOString(),
+    device: { w: S.device.w, h: S.device.h },
+    selected: Math.max(0, S.layers.indexOf(S.art)),
+    layers: S.layers.map(L => JSON.parse(JSON.stringify({
+      name: L.name, kind: L.kind, enabled: L.enabled, local: L.local,
+      groups: L.groups, _colorOff: L._colorOff,
+      sx: L.sx, sy: L.sy, cx: L.cx, cy: L.cy, rot: L.rot,
+      flipH: L.flipH, flipV: L.flipV, lock: L.lock, collapsed: L.collapsed,
+    }))),
+  };
+}
+function downloadTextFile(name, text){
+  const blob = new Blob([text], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function saveProject(){
+  if (!S.layers.length) { alert("当前没有图层可保存"); return; }
+  const text = JSON.stringify(serializeProject());
+  const name = "雕刻项目.lzp";
+  if (IS_WEBVIEW2){
+    // 桌面端走原生「另存为」对话框；宿主不支持时回退浏览器下载
+    let acked = false;
+    const onMsg = ev => {
+      let m = ev && ev.data;
+      if (typeof m === "string") { try { m = JSON.parse(m); } catch(e){ return; } }
+      if (!m || m.type !== "fileSaved") return;
+      acked = true;
+      try { window.chrome.webview.removeEventListener("message", onMsg); } catch(e){}
+    };
+    try { window.chrome.webview.addEventListener("message", onMsg); } catch(e){}
+    hostSend({ cmd: "saveText", name, text });
+    setTimeout(() => {
+      if (!acked) { try { window.chrome.webview.removeEventListener("message", onMsg); } catch(e){} downloadTextFile(name, text); }
+    }, 2000);
+    return;
+  }
+  downloadTextFile(name, text);
+}
+function loadProject(text){
+  let data;
+  try { data = JSON.parse(text); } catch (e) { alert("项目文件解析失败"); return; }
+  if (!data || data.format !== "LaserStudioProject" || !Array.isArray(data.layers)) {
+    alert("不是有效的 LaserStudio 项目文件"); return;
+  }
+  const layers = [];
+  for (const raw of data.layers){
+    try {
+      const L = JSON.parse(JSON.stringify(raw));
+      if (!L || !Array.isArray(L.groups) || !L.groups.length) continue;
+      if (!L.groups.every(g => g && Array.isArray(g.leaves) && g.leaves.every(l => l && Array.isArray(l.polys)))) continue;
+      L.id = ++layerSeq;
+      L.enabled = L.enabled !== false;
+      L.sx = +L.sx || 1; L.sy = +L.sy || 1;
+      L.cx = +L.cx || 0; L.cy = +L.cy || 0; L.rot = +L.rot || 0;
+      L.flipH = !!L.flipH; L.flipV = !!L.flipV;
+      layers.push(L);
+    } catch (e) { }
+  }
+  if (!layers.length) { alert("项目文件里没有有效图层"); return; }
+  if (S.previewing) cmdStopFrame();
+  S.layers = layers;
+  S.art = layers[Math.min(Math.max(0, data.selected | 0), layers.length - 1)];
+  renderLayerList(); updateArtUI(); render();
+}
+$("btnSaveProj").onclick = saveProject;
+$("btnOpenProj").onclick = () => $("projInput").click();
+$("projInput").onchange = e => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  if (!/\.lzp$/i.test(f.name)) { alert("项目文件必须是 .lzp 格式"); return; }
+  const rd = new FileReader();
+  rd.onload = () => loadProject(String(rd.result || ""));
+  rd.readAsText(f);
+};
+
+// ── 变换计算 / 全局外接框 / 图层列表 UI ───────────────────────────────
+function artWmm(a){ return a.local.w * a.sx; }
+function artHmm(a){ return a.local.h * a.sy; }
+function layerPointToMm(L, x, y){
+  let lx = (x - L.local.w / 2) * L.sx, ly = (y - L.local.h / 2) * L.sy;
+  if (L.flipH) lx = -lx;
+  if (L.flipV) ly = -ly;
+  const r = L.rot * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r);
+  return [L.cx + lx * c - ly * sn, L.cy + lx * sn + ly * c];
+}
+function artCorners(a){
+  return [[0, 0], [a.local.w, 0], [a.local.w, a.local.h], [0, a.local.h]].map(p => layerPointToMm(a, p[0], p[1]));
+}
+function layerAabb(L, enabledOnly){
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, any = false;
+  for (const g of L.groups) for (const lf of g.leaves) {
+    if (enabledOnly && !lf.on) continue;
+    for (const pl of lf.polys) for (const p of pl) {
+      const q = layerPointToMm(L, p[0], p[1]);
+      if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0];
+      if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1];
+      any = true;
+    }
+  }
+  return any ? { x0, y0, x1, y1 } : null;
+}
+function globalAabb(){
+  let r = null;
+  for (const L of S.layers) {
+    if (!L.enabled) continue;
+    const b = layerAabb(L, true);
+    if (!b) continue;
+    r = r ? { x0: Math.min(r.x0, b.x0), y0: Math.min(r.y0, b.y0), x1: Math.max(r.x1, b.x1), y1: Math.max(r.y1, b.y1) } : b;
+  }
+  return r;
+}
+function frameFromAabb(b){
+  if (!b) return null;
+  const d = S.device, ppm = d.pxPerMm || 20;
+  const x0 = clamp(b.x0, 0, d.w), x1 = clamp(b.x1, 0, d.w), y0 = clamp(b.y0, 0, d.h), y1 = clamp(b.y1, 0, d.h);
+  return { cx: Math.round((x0 + x1) / 2 * ppm), cy: Math.round((y0 + y1) / 2 * ppm),
+           w: Math.max(1, Math.round((x1 - x0) * ppm)), h: Math.max(1, Math.round((y1 - y0) * ppm)) };
+}
+function globalFrame(){ return frameFromAabb(globalAabb()); }
+
+function fitArt(stopPreview = true){
+  const a = S.art; if (!a) return;
+  const d = S.device;
+  const maxW = Math.max(4, d.w - 2 * ART_MARGIN_MM), maxH = Math.max(4, d.h - 2 * ART_MARGIN_MM);
+  const s0 = Math.min(maxW / a.local.w, maxH / a.local.h);
+  a.sx = s0; a.sy = s0; a.cx = d.w / 2; a.cy = d.h / 2; a.rot = 0; a.flipH = false; a.flipV = false;
+  artChanged(stopPreview);
+}
+function artChanged(stopPreview = true){
+  const a = S.art; if (!a) return;
+  a.cx = clamp(a.cx, 0, S.device.w); a.cy = clamp(a.cy, 0, S.device.h);
+  if (stopPreview && S.previewing) cmdStopFrame();
+  updateArtUI();
+  kick(); render();
+}
+function layerMetaText(L){ return `${artWmm(L).toFixed(0)}×${artHmm(L).toFixed(0)}mm`; }
+function refreshLayerHeader(){
+  const a = S.art;
+  $("fileName").innerHTML = a ? `<b>${escapeHtml(a.name)}</b>` : "<b>未导入图形</b>";
+  updateJobUI();
+}
+function updateArtUI(){
+  const a = S.art, d = S.device;
+  if (!a){
+    ["iW", "iH", "iPx"].forEach(id => $(id).textContent = "–");
+    $("iBox").textContent = "X – · Y –"; $("iPaths").textContent = "–";
+    refreshLayerHeader(); return;
+  }
+  const wm = artWmm(a), hm = artHmm(a);
+  $("iW").textContent = wm.toFixed(1);
+  $("iH").textContent = hm.toFixed(1);
+  const own = layerAabb(a, false);
+  const f = own ? frameFromAabb(own) : null;
+  $("iPx").textContent = f ? `${f.w}×${f.h}` : "–";
+  const b = layerAabb(a, true) || own;
+  if (b) $("iBox").textContent = `X ${Math.max(0, b.x0).toFixed(1)}..${Math.min(d.w, b.x1).toFixed(1)} · Y ${Math.max(0, b.y0).toFixed(1)}..${Math.min(d.h, b.y1).toFixed(1)}`;
+  const setv = (id, val) => { const el = $(id); if (document.activeElement !== el) el.value = val; };
+  setv("inW", wm.toFixed(1)); setv("inH", hm.toFixed(1));
+  setv("inRotRange", Math.round(((a.rot % 360) + 360) % 360));
+  $("vRot").textContent = (((a.rot % 360) + 360) % 360).toFixed(0) + "°";
+  setv("inCx", a.cx.toFixed(1)); setv("inCy", a.cy.toFixed(1));
+  $("inCx").max = d.w; $("inCy").max = d.h;
+  $("btnFlipH").classList.toggle("on", !!a.flipH);
+  $("btnFlipV").classList.toggle("on", !!a.flipV);
+  $("btnLock").classList.toggle("on", !!a.lock);
+  $("btnLock").textContent = a.lock ? "锁定比例" : "自由拉伸";
+  const leafCount = a.groups.reduce((n, g) => n + g.leaves.length, 0);
+  $("iPaths").textContent = `${a.groups.length} 组 / ${leafCount} 段`;
+  const meta = document.querySelector(`.layer[data-id="${a.id}"] .lmeta`);
+  if (meta) meta.textContent = layerMetaText(a);
+  refreshLayerHeader();
+}
+
+function renderLayerList(){
+  const box = $("layerList"); if (!box) return;
+  const cnt = $("layerCount");
+  if (cnt) cnt.textContent = S.layers.length ? `${S.layers.length} 层` : "";
+  if (!S.layers.length){
+    box.innerHTML = `<div class="empty-layers">还没有图层 — 导入图片调轮廓、输入文本，或拖入 SVG / DXF</div>`;
+    return;
+  }
+  box.innerHTML = S.layers.map(L => {
+    const active = L === S.art;
+    const groupsHtml = L.groups.map((g, gi) => {
+      const total = g.leaves.length, onCnt = g.leaves.filter(l => l.on).length;
+      const allOn = onCnt === total, someOn = onCnt > 0 && onCnt < total;
+      const leavesHtml = g.leaves.map((lf, li) => `
+        <label class="leaf">
+          <input type="checkbox" class="leaf-chk" data-g="${gi}" data-l="${li}" ${lf.on ? "checked" : ""}>
+          <span class="pdot" style="background:${g.color}"></span>
+          <span class="ptxt ${lf.filled ? "solid" : ""}">${lf.filled ? "◆ 实色" : "○ 轮廓"} ${li + 1}</span>
+          <span class="pmeta mono">${lf.polys.length} 笔</span>
+        </label>`).join("");
+      return `
+      <div class="part ${onCnt ? "" : "off"}">
+        <div class="part-head">
+          <input type="checkbox" class="grp-chk" data-g="${gi}" ${allOn ? "checked" : ""} ${someOn ? "data-ind=1" : ""}>
+          <span class="pdot" style="background:${g.color}"></span>
+          <span class="ptxt">部件 ${gi + 1}</span>
+          <span class="pmeta mono">${total} 段${g.leaves.some(l => l.filled) ? " · 含实色" : ""}</span>
+          <button class="lnk unpack" data-g="${gi}">${g.open ? "收起" : "解包"}</button>
+        </div>
+        ${g.open ? `<div class="leaves">${leavesHtml}</div>` : ""}
+      </div>`;
+    }).join("");
+    return `
+    <div class="layer ${active ? "active" : ""} ${L.enabled ? "" : "off"} ${L.collapsed ? "collapsed" : ""}" data-id="${L.id}">
+      <div class="layer-head">
+        <button class="fold" title="折叠/展开部件列表"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
+        <input type="checkbox" class="layer-chk" ${L.enabled ? "checked" : ""} title="整层参与/不参与加工">
+        <span class="lname" title="${escapeHtml(L.name)}">${escapeHtml(L.name)}</span>
+        <span class="lmeta mono">${layerMetaText(L)}</span>
+        <button class="dup" title="复制此图层"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+        <button class="del" title="删除图层">×</button>
+      </div>
+      <div class="parts">${groupsHtml}</div>
+    </div>`;
+  }).join("");
+  box.querySelectorAll(".grp-chk[data-ind]").forEach(el => { el.indeterminate = true; });
+}
+
+// ════════════════ 画布 ════════════════
+const cv = $("cv"), ctx = cv.getContext("2d");
+let view = { zoom: 1 };
+function resizeCanvas(){
+  const stage = $("stage"); const r = stage.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  render();
+}
+new ResizeObserver(resizeCanvas).observe($("stage"));
+
+function getView(){
+  const d = S.device, dpr = window.devicePixelRatio || 1;
+  const cw = cv.width / dpr, ch = cv.height / dpr;
+  const pad = 26;
+  const base = Math.min((cw - pad*2) / d.w, (ch - pad*2) / d.h);
+  const s = base * view.zoom;
+  const ox = (cw - d.w * s) / 2, oy = (ch - d.h * s) / 2;
+  return { s, ox, oy, cw, ch, dpr };
+}
+
+function render(){
+  const { s, ox, oy, cw, ch, dpr } = getView();
+  const d = S.device;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cw, ch);
+  // 背景
+  const grad = ctx.createLinearGradient(0, 0, cw, ch);
+  grad.addColorStop(0, TH.bg1); grad.addColorStop(1, TH.bg2);
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, cw, ch);
+
+  const X = mm => ox + mm * s, Y = mm => oy + mm * s;
+  const W = d.w, H = d.h;
+
+  // 工作区底板
+  ctx.save();
+  ctx.shadowColor = TH.glow; ctx.shadowBlur = 30;
+  ctx.fillStyle = TH.board; ctx.fillRect(X(0), Y(0), W*s, H*s);
+  ctx.restore();
+
+  // 网格
+  ctx.save();
+  ctx.beginPath(); ctx.rect(X(0), Y(0), W*s, H*s); ctx.clip();
+  const mmStep = s < 6 ? 10 : (s < 14 ? 5 : 1);
+  const sub = s < 6 ? 5 : 1;
+  if (mmStep === 1) {
+    ctx.strokeStyle = TH.grid1; ctx.lineWidth = 1; ctx.beginPath();
+    for (let x = 0; x <= W; x++) { ctx.moveTo(Math.round(X(x))+0.5, Y(0)); ctx.lineTo(Math.round(X(x))+0.5, Y(H)); }
+    for (let y = 0; y <= H; y++) { ctx.moveTo(X(0), Math.round(Y(y))+0.5); ctx.lineTo(X(W), Math.round(Y(y))+0.5); }
+    ctx.stroke();
+  }
+  ctx.strokeStyle = TH.grid2; ctx.lineWidth = 1; ctx.beginPath();
+  for (let x = 0; x <= W; x += 5) { ctx.moveTo(Math.round(X(x))+0.5, Y(0)); ctx.lineTo(Math.round(X(x))+0.5, Y(H)); }
+  for (let y = 0; y <= H; y += 5) { ctx.moveTo(X(0), Math.round(Y(y))+0.5); ctx.lineTo(X(W), Math.round(Y(y))+0.5); }
+  ctx.stroke();
+  ctx.restore();
+
+  // 边框
+  ctx.strokeStyle = TH.border; ctx.lineWidth = 1.5;
+  ctx.strokeRect(X(0)+0.5, Y(0)+0.5, W*s-1, H*s-1);
+  // 角标
+  ctx.strokeStyle = `rgb(${TH.accent})`; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+  const cl = Math.min(16, 18 * s / 10);
+  [[0,0,1,1],[1,0,-1,1],[0,1,1,-1],[1,1,-1,-1]].forEach(([ax, ay, dx, dy]) => {
+    const px = X(ax*W), py = Y(ay*H);
+    ctx.beginPath(); ctx.moveTo(px + dx*cl, py); ctx.lineTo(px, py); ctx.lineTo(px, py + dy*cl); ctx.stroke();
+  });
+  // 刻度
+  ctx.fillStyle = TH.tick; ctx.font = `${Math.max(9, Math.min(11, s*0.5))}px ui-monospace,Consolas,monospace`;
+  ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+  for (let x = 0; x <= W; x += 10) { if (s*10 < 42 && x !== 0 && x !== W) continue; ctx.fillText(x, X(x), Y(0) - 6); }
+  ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for (let y = 10; y < H; y += 10) { if (s*10 < 42 && y !== Math.round(H/10)*5) continue; ctx.fillText(y, X(0) - 7, Y(y)); }
+  ctx.textAlign = "left"; ctx.textBaseline = "top";
+  ctx.fillText("mm", X(0) - 7, Y(0) - 16);
+
+  // 图层（各层独立变换；未启用=灰色虚线，启用部件=各自分组颜色）
+  for (const L of S.layers) {
+    const wmm = artWmm(L), hmm = artHmm(L);
+    ctx.save();
+    ctx.translate(ox, oy); ctx.scale(s, s);
+    ctx.translate(L.cx, L.cy); ctx.rotate(L.rot * Math.PI / 180);
+    ctx.scale(L.flipH ? -1 : 1, L.flipV ? -1 : 1);
+    const lx = -wmm / 2, ly = -hmm / 2;
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    for (const g of L.groups) for (const lf of g.leaves) {
+      const eff = L.enabled && lf.on;
+      ctx.strokeStyle = eff ? g.color : TH.off;
+      ctx.lineWidth = clamp(1.15 / s, 0.15, 0.5);
+      ctx.setLineDash(eff ? [] : [2.4, 2.4]);
+      ctx.globalAlpha = eff ? 0.95 : 0.85;
+      if (eff) { ctx.shadowColor = g.color; ctx.shadowBlur = 6; } else { ctx.shadowBlur = 0; }
+      // 实色件：半透明填充（evenodd，孔洞挖空）+ 描边；轮廓件：只描边
+      if (eff && lf.fills && lf.fills.some(Boolean)) {
+        const blur = ctx.shadowBlur; ctx.shadowBlur = 0;
+        const alpha = ctx.globalAlpha; ctx.globalAlpha = 0.34;
+        ctx.fillStyle = g.color; ctx.beginPath();
+        lf.polys.forEach((pl, pi) => {
+          if (!lf.fills[pi] || pl.length < 3) return;
+          ctx.moveTo(lx + pl[0][0] * L.sx, ly + pl[0][1] * L.sy);
+          for (let i = 1; i < pl.length; i++) ctx.lineTo(lx + pl[i][0] * L.sx, ly + pl[i][1] * L.sy);
+          ctx.closePath();
+        });
+        ctx.fill("evenodd");
+        ctx.shadowBlur = blur; ctx.globalAlpha = alpha;
+      }
+      for (const pl of lf.polys) {
+        if (pl.length < 2) continue;
+        ctx.beginPath();
+        ctx.moveTo(lx + pl[0][0] * L.sx, ly + pl[0][1] * L.sy);
+        for (let i = 1; i < pl.length; i++) ctx.lineTo(lx + pl[i][0] * L.sx, ly + pl[i][1] * L.sy);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  // 选中层的框 + 手柄 + 尺寸标签
+  if (S.art) {
+    const a = S.art;
+    const cs = artCorners(a).map(p => [X(p[0]), Y(p[1])]);
+    ctx.save();
+    ctx.strokeStyle = S.previewing ? rgbaA(null, .35) : rgbaA2(null, .8);
+    ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(cs[0][0], cs[0][1]);
+    for (let i = 1; i < 4; i++) ctx.lineTo(cs[i][0], cs[i][1]);
+    ctx.closePath(); ctx.stroke();
+    ctx.setLineDash([]);
+    S._rotHandle = null;
+    if (!S.previewing) {
+      cs.forEach(([x, y]) => {
+        ctx.fillStyle = TH.handleFill; ctx.strokeStyle = `rgb(${TH.accent2})`; ctx.lineWidth = 1.6;
+        ctx.fillRect(x - 5, y - 5, 10, 10); ctx.strokeRect(x - 5, y - 5, 10, 10);
+      });
+      const tmx = (cs[0][0] + cs[1][0]) / 2, tmy = (cs[0][1] + cs[1][1]) / 2;
+      const ang = a.rot * Math.PI / 180;
+      const rx = tmx + Math.sin(ang) * 30, ry = tmy - Math.cos(ang) * 30;
+      ctx.strokeStyle = rgbaA2(null, .6); ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(tmx, tmy); ctx.lineTo(rx, ry); ctx.stroke();
+      ctx.fillStyle = TH.knobFill; ctx.strokeStyle = `rgb(${TH.accent2})`; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(rx, ry, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = TH.knobDot; ctx.beginPath(); ctx.arc(rx, ry, 2.2, 0, Math.PI * 2); ctx.fill();
+      S._rotHandle = [rx, ry];
+    }
+    ctx.restore();
+    const own = layerAabb(a, false);
+    if (own) {
+      const wmm = artWmm(a), hmm = artHmm(a), deg = ((a.rot % 360) + 360) % 360;
+      ctx.fillStyle = S.previewing ? TH.okText : TH.labelDim;
+      ctx.font = "11px ui-monospace,Consolas,monospace"; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.fillText(`${wmm.toFixed(1)} × ${hmm.toFixed(1)} mm${deg > 0.01 ? "  ·  " + deg.toFixed(0) + "°" : ""}`, X(a.cx), Y(own.y0) - 8);
+    }
+  }
+
+  // 预览中：所有已启用部件的联合外接框（固件实际走的轴对齐矩形）
+  if (S.previewing) {
+    const f = globalFrame();
+    if (f) {
+      const ppm = d.pxPerMm || 20;
+      const bx0 = X((f.cx - f.w / 2) / ppm), by0 = Y((f.cy - f.h / 2) / ppm);
+      const bw = (f.w / ppm) * s, bh = (f.h / ppm) * s;
+      ctx.save();
+      ctx.strokeStyle = rgbaOk(null, .95); ctx.lineWidth = 1.8; ctx.setLineDash([8, 6]);
+      ctx.lineDashOffset = -(performance.now() / 45) % 14;
+      ctx.shadowColor = rgbaOk(null, .55); ctx.shadowBlur = 12;
+      ctx.strokeRect(bx0 + 0.5, by0 + 0.5, bw - 1, bh - 1);
+      ctx.restore();
+    }
+  }
+
+  // 轨迹（默认关闭）
+  if (S.showTrail && S.trail.length > 1) {
+    ctx.save(); ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (let i = 1; i < S.trail.length; i++) {
+      const t = i / S.trail.length;
+      ctx.strokeStyle = rgbaA(null, 0.06 + 0.5 * t);
+      ctx.beginPath(); ctx.moveTo(X(S.trail[i-1][0]), Y(S.trail[i-1][1])); ctx.lineTo(X(S.trail[i][0]), Y(S.trail[i][1])); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 激光头
+  let hx = X(S.stat.x * d.mmPerPx), hy = Y(S.stat.y * d.mmPerPx);
+  // 状态帧异常或演示时钟跳变时坐标可能变成 NaN；不能让整个画布绘制中断
+  if (!isFinite(hx) || !isFinite(hy)) { hx = X(0); hy = Y(0); }
+  ctx.save();
+  // 十字准线
+  ctx.strokeStyle = rgbaA(null, .16); ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+  ctx.beginPath(); ctx.moveTo(X(0), hy); ctx.lineTo(X(W), hy); ctx.moveTo(hx, Y(0)); ctx.lineTo(hx, Y(H)); ctx.stroke();
+  ctx.setLineDash([]);
+  // 光晕
+  const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, 20);
+  g.addColorStop(0, rgbaA2(null, .55)); g.addColorStop(0.4, rgbaA(null, .22)); g.addColorStop(1, rgbaA(null, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, 20, 0, Math.PI*2); ctx.fill();
+  // 点
+  ctx.shadowColor = `rgb(${TH.accent})`; ctx.shadowBlur = 14;
+  ctx.fillStyle = TH.laserDot; ctx.beginPath(); ctx.arc(hx, hy, 4.2, 0, Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0; ctx.strokeStyle = rgbaA(null, .9); ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(hx, hy, 7.5, 0, Math.PI*2); ctx.stroke();
+  // 坐标标签
+  const label = `X ${(S.stat.x*d.mmPerPx).toFixed(2)}  Y ${(S.stat.y*d.mmPerPx).toFixed(2)}`;
+  ctx.font = "11.5px ui-monospace,Consolas,monospace";
+  const tw = ctx.measureText(label).width + 16;
+  let lx = hx + 14, ly = hy - 30; if (lx + tw > cw - 6) lx = hx - tw - 14; if (ly < 6) ly = hy + 16;
+  ctx.fillStyle = TH.labelBg; ctx.strokeStyle = rgbaA(null, .35); ctx.lineWidth = 1;
+  roundRect(lx, ly, tw, 22, 6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = TH.knobDot; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(label, lx + 8, ly + 11.5);
+  ctx.restore();
+}
+function roundRect(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x+r, y); ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r); ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r); ctx.closePath(); }
+
+let rafOn = false;
+function loop(){ render(); if (S.previewing || S.demo) { requestAnimationFrame(loop); } else { rafOn = false; } }
+function kick(){ if (!rafOn) { rafOn = true; requestAnimationFrame(loop); } }
+
+// ════════════════ 演示模拟器（无桌面宿主时）════════════════
+const demoDev = {
+  x: 800, y: 760, tx: 800, ty: 760,
+  rect: null,        // {x0,y0,x1,y1} 设备 px
+  corner: 0,         // 0..3 当前目标角
+  active: false,
+  previewing: false,
+  engraving: false, paused: false, progress: 0,   // 雕刻任务模拟（用于暂停/继续）
+  last: performance.now(),
+};
+function demoStatus(){
+  const dx = isFinite(demoDev.x) ? demoDev.x : 0, dy = isFinite(demoDev.y) ? demoDev.y : 0;
+  const f1 = (demoDev.previewing ? 0x40 : 0) | (demoDev.engraving ? 0x10 : 0) | (demoDev.paused ? 0x02 : 0);
+  return { x: Math.round(dx), y: Math.round(dy), flags1: f1,
+           flags2: 2, progress: demoDev.engraving ? Math.round(demoDev.progress) : (demoDev.previewing ? 36 : 0),
+           power: +$("rPower").value, speed: +$("rSpeed").value,
+           seq: 20, w_mm: 80, h_mm: 76, mmPerPx: 0.05, machine: 0x01, devtype: 2, fw: 3, hw: 1 };
+}
+function demoStep(now){
+  let dt = (now - demoDev.last) / 1000;
+  if (!isFinite(dt) || dt < 0) dt = 0;   // 虚拟时间/后台标签页可能给出异常时间戳
+  dt = Math.min(0.05, dt); demoDev.last = now;
+  const W = 1600, H = 1520;
+  let speed = 1000; // px/s
+  if (demoDev.previewing && demoDev.rect) {
+    const r = demoDev.rect;
+    const corners = [[r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1], [r.x0, r.y0]];
+    const [gx, gy] = corners[demoDev.corner];
+    const dx = gx - demoDev.x, dy = gy - demoDev.y, dist = Math.hypot(dx, dy);
+    if (dist < speed * dt + 0.5) { demoDev.x = gx; demoDev.y = gy; demoDev.corner = (demoDev.corner + 1) % 4; }
+    else { demoDev.x += dx / dist * speed * dt; demoDev.y += dy / dist * speed * dt; }
+  } else {
+    const dx = demoDev.tx - demoDev.x, dy = demoDev.ty - demoDev.y, dist = Math.hypot(dx, dy);
+    if (dist < 600 * dt + 0.5) { demoDev.x = demoDev.tx; demoDev.y = demoDev.ty; }
+    else { demoDev.x += dx / dist * 600 * dt; demoDev.y += dy / dist * 600 * dt; }
+  }
+  demoDev.x = isFinite(demoDev.x) ? clamp(demoDev.x, 0, W) : 0;
+  demoDev.y = isFinite(demoDev.y) ? clamp(demoDev.y, 0, H) : 0;
+  if (demoDev.engraving && !demoDev.paused){
+    demoDev.progress = Math.min(100, demoDev.progress + dt * 4);
+    if (demoDev.progress >= 100){ demoDev.engraving = false; demoDev.paused = false; demoDev.progress = 0; }
+  }
+  applyStatus(demoStatus());
+}
+function demoLoop(now){ if (S.demo) { demoStep(now); requestAnimationFrame(demoLoop); } }
+
+function demoFrame(f){
+  demoDev.rect = { x0: f.cx - f.w/2, y0: f.cy - f.h/2, x1: f.cx + f.w/2, y1: f.cy + f.h/2 };
+  demoDev.previewing = true;
+  demoDev.corner = 0;
+  // 先到最近角
+  const r = demoDev.rect, cs = [[r.x1,r.y0],[r.x1,r.y1],[r.x0,r.y1],[r.x0,r.y0]];
+  let best = 0, bd = 1e9; cs.forEach((c,i) => { const d = Math.hypot(c[0]-demoDev.x, c[1]-demoDev.y); if (d < bd) { bd = d; best = i; } });
+  demoDev.corner = best;
+}
+function demoStopFrame(){
+  demoDev.previewing = false; demoDev.rect = null;
+  const f = globalFrame();
+  if (f) { demoDev.tx = f.cx; demoDev.ty = f.cy; } else { demoDev.tx = 800; demoDev.ty = 760; }
+}
+function demoHome(){ demoDev.previewing = false; demoDev.rect = null; demoDev.tx = 0; demoDev.ty = 0; }
+function demoEStop(){ demoStopFrame(); demoDev.engraving = false; demoDev.paused = false; demoDev.progress = 0; }
+function demoJogTo(x, y){
+  if (demoDev.previewing) return;
+  demoDev.tx = clamp(x, 0, S.device.w * S.device.pxPerMm);
+  demoDev.ty = clamp(y, 0, S.device.h * S.device.pxPerMm);
+}
+
+// ════════════════ 命令⾏为 ════════════════
+function cmdFrame(){
+  if (!S.connected) return;
+  const f = globalFrame();
+  if (!f) { alert("没有可预览的图形：请先导入 SVG / DXF，并至少勾选一个要加工的部件"); return; }
+  if (S.host) hostSend({ cmd: "frame", cx: f.cx, cy: f.cy, w: f.w, h: f.h });
+  else demoFrame(f);
+  kick();
+}
+function cmdStopFrame(){
+  if (!S.connected) return;
+  if (S.host) hostSend({ cmd: "stopFrame" });
+  else demoStopFrame();
+}
+function cmdHome(){
+  if (!S.connected) return;
+  if (S.host) hostSend({ cmd: "home" });
+  else demoHome();
+}
+function cmdJog(dir){
+  if (!S.connected) return;
+  const stepPx = S.step * S.device.pxPerMm;
+  let nx = S.stat.x, ny = S.stat.y;
+  if (dir === "up") ny -= stepPx; else if (dir === "down") ny += stepPx;
+  else if (dir === "left") nx -= stepPx; else if (dir === "right") nx += stepPx;
+  nx = clamp(Math.round(nx), 0, Math.round(S.device.w * S.device.pxPerMm));
+  ny = clamp(Math.round(ny), 0, Math.round(S.device.h * S.device.pxPerMm));
+  if (S.host) hostSend({ cmd: "jogTo", x: nx, y: ny });
+  else demoJogTo(nx, ny);
+}
+function cmdCenter(){
+  if (!S.connected) return;
+  const nx = Math.round(S.device.w * S.device.pxPerMm / 2), ny = Math.round(S.device.h * S.device.pxPerMm / 2);
+  if (S.host) hostSend({ cmd: "jogTo", x: nx, y: ny });
+  else demoJogTo(nx, ny);
+}
+
+// ════════════════ 雕刻任务（栅格模式） ════════════════
+// 把勾选的图元烘焙成设备像素 1bpp 位图：bit=1 出光。与原软件位图主流程一致，
+// 适合实色填充与照片类图元。
+function buildRasterJob(){
+  const d = S.device, ppm = d.pxPerMm || 20;
+  const mm = globalAabb();
+  if (!mm) return null;
+  // 工作区裁剪（mm）
+  const x0 = clamp(mm.x0, 0, d.w), x1 = clamp(mm.x1, 0, d.w);
+  const y0 = clamp(mm.y0, 0, d.h), y1 = clamp(mm.y1, 0, d.h);
+  if (x1 - x0 < 0.2 || y1 - y0 < 0.2) return null;
+  const PAD = 1; // 四周留 1px，避免线条贴边被抗锯齿裁掉
+  const devW = Math.max(1, Math.min(4096, Math.round((x1 - x0) * ppm))) + PAD * 2;
+  const devH = Math.max(1, Math.min(4096, Math.round((y1 - y0) * ppm))) + PAD * 2;
+  // 离屏画布：白底黑线，黑=R<128 的像素出光
+  const cv = document.createElement("canvas"); cv.width = devW; cv.height = devH;
+  const g = cv.getContext("2d", { willReadFrequently: true });
+  g.fillStyle = "#fff"; g.fillRect(0, 0, devW, devH);
+  g.strokeStyle = "#000"; g.lineWidth = 1; g.lineJoin = "round"; g.lineCap = "round";
+  const toR = (mx, my) => [ PAD + (mx - x0) * ppm, PAD + (my - y0) * ppm ];
+  let segCount = 0, pointCount = 0, solidCount = 0, lineCount = 0;
+  const solidPaths = [];   // 实色折线统一 evenodd 填充，保证孔洞被挖空
+  for (const L of S.layers){
+    if (!L.enabled) continue;
+    for (const grp of L.groups) for (const lf of grp.leaves){
+      if (!lf.on) continue;
+      lf.polys.forEach((pl, pi) => {
+        if (!pl || pl.length < 2) return;
+        pointCount += pl.length;
+        const pts = [];
+        for (let i = 0; i < pl.length; i++){
+          const pm = layerPointToMm(L, pl[i][0], pl[i][1]);
+          pts.push(toR(pm[0], pm[1]));
+        }
+        if (lf.fills && lf.fills[pi] && pts.length >= 3){ solidPaths.push(pts); solidCount++; }
+        else {
+          g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+          g.stroke(); lineCount++;
+        }
+        segCount++;
+      });
+    }
+  }
+  if (solidPaths.length){
+    g.fillStyle = "#000"; g.beginPath();
+    for (const pts of solidPaths){
+      g.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+      g.closePath();
+    }
+    g.fill("evenodd");
+    // 边界补描一次，避免抗锯齿把实色外沿切掉半像素
+    for (const pts of solidPaths){
+      g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+      g.stroke();
+    }
+  }
+  if (!segCount) return null;
+  const img = g.getImageData(0, 0, devW, devH).data;
+  const bpr = (devW + 7) >> 3;
+  const bytes = new Uint8Array(bpr * devH);
+  for (let y = 0; y < devH; y++) for (let bx = 0; bx < bpr; bx++){
+    let b = 0;
+    for (let k = 0; k < 8; k++){
+      const x = bx * 8 + k; if (x >= devW) break;
+      if (img[(y * devW + x) * 4] < 128) b |= (0x80 >> k);
+    }
+    bytes[y * bpr + bx] = b;
+  }
+  // base64（分块避免栈溢出）
+  let bin = ""; const CH = 0x8000;
+  for (let i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  return {
+    raster: btoa(bin), w: devW, h: devH,
+    cx: Math.round((x0 + x1) / 2 * ppm), cy: Math.round((y0 + y1) / 2 * ppm),
+    power: clamp(+$("rPower").value || 100, 0, 100),
+    speed: 100 - clamp(+$("rSpeed").value || 90, 1, 100), // 协议速度 = 100 - 界面速度
+    repeat: clamp(+$("rRepeat").value || 1, 1, 127),
+    segCount, pointCount, solidCount, lineCount, bytes: bytes.length,
+    wmm: +(x1 - x0).toFixed(1), hmm: +(y1 - y0).toFixed(1),
+  };
+}
+
+function updateJobUI(){
+  const j = S.job;
+  const busy = j.sending && j.phase !== "done" && j.phase !== "error";
+  const hasArt = !!(globalAabb());
+  $("btnStart").disabled = !S.connected || busy || S.previewing || !hasArt;
+  $("btnStart").innerHTML = busy
+    ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="12" height="14" rx="2"/></svg>任务下发中…'
+    : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>开始雕刻';
+  // 任务下发中、或设备正在雕刻 / 已暂停时，都允许暂停或继续
+  const active = busy || S.engraving || S.jobPaused;
+  $("btnPause").disabled = !active;
+  $("btnPause").innerHTML = S.jobPaused
+    ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>继续雕刻'
+    : '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>暂停';
+  $("btnPause").title = S.jobPaused ? "继续当前雕刻任务（0x09）" : "暂停当前雕刻任务（0x08）";
+  if (busy){
+    const label = j.phase === "erasing" ? "清 Flash" : j.phase === "sending" ? "下发数据"
+                : j.phase === "paused" ? "已暂停" : "任务";
+    $("progLabel").textContent = `${label} ${j.percent}%`;
+    $("progPct").textContent = j.percent + "%";
+  }
+}
+
+function openJobConfirm(){
+  const job = buildRasterJob();
+  if (!job){ alert("没有可雕刻的图形：请先导入并勾选要加工的部件"); return; }
+  S._pendingJob = job;
+  $("jobSummary").innerHTML =
+      `加工尺寸 <b>${job.wmm} × ${job.hmm} mm</b><br>` +
+      `栅格 <b>${job.w} × ${job.h} px</b>（${job.bytes} 字节）<br>` +
+      `图元 <b>${job.segCount}</b> 条 · <b>${job.pointCount}</b> 点` +
+        `（<span style="color:var(--cy)">实色 ${job.solidCount}</span> / 轮廓 ${job.lineCount}）<br>` +
+      `功率 <b>${job.power}%</b> · 速度 <b>${100 - job.speed}%</b> · 重复 <b>${job.repeat}</b> 次`;
+  ["jobSafe1","jobSafe2","jobSafe3"].forEach(id => $(id).checked = false);
+  $("jobConfirm").disabled = true;
+  $("jobAbortNote").style.display = (S.engraving || S.jobPaused || (S.job && S.job.sending)) ? "" : "none";
+  $("jobModal").classList.add("show");
+}
+
+function confirmJob(){
+  const job = S._pendingJob;
+  if (!job) return;
+  $("jobModal").classList.remove("show");
+  S.job = { sending: true, phase: "erasing", percent: 0, packet: 0, total: 0 };
+  S.jobPaused = false;         // 新任务开始：清掉旧任务的暂停态（宿主会先中止旧任务）
+  updateJobUI();
+  if (S.host){
+    hostSend({ cmd: "startJob", mode: "raster", raster: job.raster, w: job.w, h: job.h,
+               cx: job.cx, cy: job.cy, power: job.power, speed: job.speed, repeat: job.repeat });
+  } else {
+    // 演示模式：模拟进度
+    let p = 0; const t = setInterval(() => {
+      p += 20; S.job.percent = p; S.job.phase = "sending"; updateJobUI();
+      if (p >= 100){ clearInterval(t); S.job.sending = false; S.job.phase = "done";
+        demoDev.engraving = true; demoDev.paused = false; demoDev.progress = 0; updateJobUI(); }
+    }, 300);
+  }
+}
+
+// 暂停 / 继续：对应协议 0x08 pause、0x09 goOn。桌面端与安卓端均已接入。
+function toggleJobPause(){
+  if (!S.connected) return;
+  const resume = !!S.jobPaused;
+  if (S.host){ if (!hostSend({ cmd: resume ? "resume" : "pause" })) return; }
+  else { demoDev.paused = !resume; applyStatus(demoStatus()); }
+  S.jobPaused = !resume;      // 立即反馈，不等下一帧状态
+  updateJobUI();
+}
+
+// ════════════════ 事件绑定 ════════════════
+$("fileInput").onchange = e => { if (e.target.files[0]) importFile(e.target.files[0]); e.target.value = ""; };
+
+// ── 剪贴板粘贴图片（Ctrl+V 全局可用） ──
+document.addEventListener("paste", e => {
+  // 弹窗文本框里粘贴文字时不动
+  const t = e.target;
+  if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+  const items = e.clipboardData && e.clipboardData.items;
+  if (!items) return;
+  for (const it of items) {
+    if (it.kind === "file" && it.type && it.type.startsWith("image/")) {
+      const f = it.getAsFile();
+      if (f) {
+        e.preventDefault();
+        openImageWorkbench(f);
+        return;
+      }
+    }
+  }
+});
+
+// ── 激光头移动轨迹开关（默认关闭，记忆上次选择） ──
+(function initTrail(){
+  try { S.showTrail = localStorage.getItem("laserstudio.trail") === "1"; } catch(e){}
+  const tog = $("trailTog");
+  if (!tog) return;
+  const paint = () => {
+    tog.classList.toggle("on", S.showTrail);
+    tog.title = "激光头移动轨迹（当前" + (S.showTrail ? "开启" : "关闭") + "）";
+  };
+  paint();
+  tog.onclick = () => {
+    S.showTrail = !S.showTrail;
+    if (!S.showTrail) S.trail.length = 0;
+    try { localStorage.setItem("laserstudio.trail", S.showTrail ? "1" : "0"); } catch(e){}
+    paint(); render();
+  };
+})();
+
+["dragenter","dragover"].forEach(ev => $("stage").addEventListener(ev, e => { e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave","drop"].forEach(ev => $("stage").addEventListener(ev, e => { e.preventDefault(); $("drop").classList.remove("over"); }));
+$("stage").addEventListener("drop", e => {
+  e.preventDefault();
+  const f = e.dataTransfer.files[0];
+  if (!f) return;
+  if (/\.(svg|dxf)$/i.test(f.name)) importFile(f);
+  else if (/^image\//.test(f.type) || /\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name)) openImageWorkbench(f);
+  else alert("支持图片（JPG/PNG/WebP）与 SVG / DXF 矢量文件");
+});
+
+$("btnConnect").onclick = () => {
+  if (S.host) {
+    if (S.connected) { hostSend({ cmd: "disconnect" }); S.connected = false; updateConnUI("未连接"); render(); }
+    else { S.port = $("portSel").value; updateConnUI("连接中…", "warn"); hostSend({ cmd: "connect", port: S.port }); }
+  } else {
+    S.connected = !S.connected;
+    if (S.connected) { updateConnUI("演示已连接"); applyStatus(demoStatus()); kick(); }
+    else { updateConnUI(); }
+  }
+  setTimeout(() => { if (S.demo) kick(); }, 30);
+};
+
+$("btnFrame").onclick = cmdFrame;
+$("btnStopFrame").onclick = cmdStopFrame;
+$("btnHome").onclick = cmdHome;
+$("btnEStop").onclick = () => {
+  if (S.host) hostSend({ cmd: "estop" }); else demoEStop();
+};
+
+// 雕刻：强确认弹窗
+$("btnStart").onclick = openJobConfirm;
+$("jobCancel").onclick = () => $("jobModal").classList.remove("show");
+["jobSafe1","jobSafe2","jobSafe3"].forEach(id => $(id).addEventListener("change", () => {
+  $("jobConfirm").disabled = !(["jobSafe1","jobSafe2","jobSafe3"].every(x => $(x).checked));
+}));
+$("jobConfirm").onclick = confirmJob;
+$("btnPause").onclick = toggleJobPause;
+document.querySelectorAll(".jog button[data-dir]").forEach(b => b.onclick = () => cmdJog(b.dataset.dir));
+$("jogCenter").onclick = cmdCenter;
+document.querySelectorAll("#stepSel button").forEach(b => b.onclick = () => {
+  S.step = +b.dataset.step;
+  document.querySelectorAll("#stepSel button").forEach(x => x.classList.toggle("on", x === b));
+});
+
+// ════════════════ 加工参数 / 预设（localStorage 持久化） ════════════════
+const PARAMS_KEY = "laserstudio.params";
+const PRESETS_KEY = "laserstudio.presets";
+// 材质预设：数值取自原 App（AddMaterial: powerValue, depthValue；界面速度 = 100 - depthValue）
+const BUILTIN_PRESETS = [
+  { id: "m_cork",    name: "软木 / 木材", power: 100, speed: 90, builtin: true },  // depth 10
+  { id: "m_bamboo",  name: "竹片",       power: 100, speed: 70, builtin: true },  // depth 30
+  { id: "m_cloth",   name: "布料",       power: 80,  speed: 90, builtin: true },  // depth 10
+  { id: "m_leather", name: "皮革",       power: 80,  speed: 85, builtin: true },  // depth 15
+  { id: "m_steel",   name: "不锈钢",     power: 100, speed: 40, builtin: true },  // depth 60
+];
+const CUSTOM_ID = "__custom__";
+let userPresets = [];
+
+function paramValues(){ return { power: +$("rPower").value, speed: +$("rSpeed").value, repeat: +$("rRepeat").value }; }
+function allPresets(){ return BUILTIN_PRESETS.concat(userPresets); }
+function sameParams(p, v){ return p.power === v.power && p.speed === v.speed; }
+function saveParams(){ try { localStorage.setItem(PARAMS_KEY, JSON.stringify(paramValues())); } catch(e){} }
+function saveUserPresets(){ try { localStorage.setItem(PRESETS_KEY, JSON.stringify(userPresets)); } catch(e){} }
+function presetLabel(p){ return `${p.name} · ${p.power}/${p.speed}`; }
+function updateParamLabels(){
+  $("vPower").textContent = $("rPower").value + "%";
+  $("vSpeed").textContent = $("rSpeed").value + "%";
+  $("vRepeat").textContent = $("rRepeat").value;
+}
+function renderPresetOptions(selectedId){
+  const sel = $("presetSel");
+  sel.innerHTML = allPresets().map(p => `<option value="${p.id}">${escapeHtml(presetLabel(p))}${p.builtin ? "" : "（我的）"}</option>`).join("")
+                + `<option value="${CUSTOM_ID}">自定义</option>`;
+  sel.value = selectedId || currentPresetId() || CUSTOM_ID;
+  syncPresetButtons();
+}
+function currentPresetId(){
+  const sel = $("presetSel"); const v = sel && sel.value;
+  if (v && v !== CUSTOM_ID) { const p = allPresets().find(x => x.id === v); if (p && sameParams(p, paramValues())) return p.id; }
+  const m = allPresets().find(p => sameParams(p, paramValues()));
+  return m ? m.id : CUSTOM_ID;
+}
+function syncPresetButtons(){
+  const sel = $("presetSel"); if (!sel) return;
+  const cur = allPresets().find(p => p.id === sel.value);
+  $("btnDelPreset").disabled = !cur || !!cur.builtin;
+  $("presetSel").value = cur && sameParams(cur, paramValues()) ? cur.id : CUSTOM_ID;
+}
+function refreshPresetSelection(){
+  const id = currentPresetId();
+  $("presetSel").value = id;
+  syncPresetButtons();
+}
+function applyParams(p, withRepeat = true){
+  $("rPower").value = clamp(Math.round(p.power), 0, 100);
+  $("rSpeed").value = clamp(Math.round(p.speed), 1, 100);
+  if (withRepeat) $("rRepeat").value = clamp(Math.round(p.repeat ?? 1), 1, 10);
+  updateParamLabels();
+}
+function onManualParamChange(){
+  updateParamLabels();
+  saveParams();
+  refreshPresetSelection();
+  if (S.demo) kick();
+}
+$("rPower").oninput = onManualParamChange;
+$("rSpeed").oninput = onManualParamChange;
+$("rRepeat").oninput = onManualParamChange;
+
+$("presetSel").onchange = () => {
+  const id = $("presetSel").value;
+  const p = allPresets().find(x => x.id === id);
+  if (p) { applyParams({ power: p.power, speed: p.speed }, false); saveParams(); }
+  refreshPresetSelection();
+  if (S.demo) kick();
+};
+$("btnSavePreset").onclick = () => {
+  if (!S.art) { /* 无图形也允许保存参数预设 */ }
+  $("saveRow").classList.add("show");
+  $("presetName").value = "";
+  $("presetName").focus();
+};
+$("btnCancelSave").onclick = () => $("saveRow").classList.remove("show");
+function confirmSavePreset(){
+  const raw = $("presetName").value.trim();
+  if (!raw) { $("presetName").focus(); return; }
+  const v = paramValues();
+  const np = { id: "u" + Date.now().toString(36) + Math.floor(Math.random()*1000), name: raw.slice(0, 16), power: v.power, speed: v.speed, builtin: false };
+  userPresets.push(np);
+  saveUserPresets();
+  $("saveRow").classList.remove("show");
+  renderPresetOptions(np.id);
+  saveParams();
+}
+$("btnConfirmSave").onclick = confirmSavePreset;
+$("presetName").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); confirmSavePreset(); } if (e.key === "Escape") $("saveRow").classList.remove("show"); });
+$("btnDelPreset").onclick = () => {
+  const id = $("presetSel").value;
+  const i = userPresets.findIndex(p => p.id === id);
+  if (i < 0) return;
+  const cur = paramValues();
+  userPresets.splice(i, 1);
+  saveUserPresets();
+  renderPresetOptions(null);
+  applyParams({ power: cur.power, speed: cur.speed }, false);
+  refreshPresetSelection();
+};
+
+(function initParams(){
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(PARAMS_KEY) || "null"); } catch(e){}
+  if (saved && typeof saved === "object") applyParams({ power: saved.power ?? 100, speed: saved.speed ?? 90, repeat: saved.repeat ?? 1 });
+  else applyParams({ power: 100, speed: 90, repeat: 1 });
+  try { const arr = JSON.parse(localStorage.getItem(PRESETS_KEY) || "[]"); if (Array.isArray(arr)) userPresets = arr.filter(p => p && p.id && p.name && !p.builtin); } catch(e){ userPresets = []; }
+  renderPresetOptions(null);
+  $("presetSel").value = currentPresetId();
+  syncPresetButtons();
+})();
+
+// zoom
+$("btnZoomIn").onclick = () => { view.zoom = clamp(view.zoom * 1.25, 0.6, 4); render(); };
+$("btnZoomOut").onclick = () => { view.zoom = clamp(view.zoom / 1.25, 0.6, 4); render(); };
+$("btnFit").onclick = () => { view.zoom = 1; render(); };
+$("cv").addEventListener("wheel", e => { e.preventDefault(); view.zoom = clamp(view.zoom * (e.deltaY < 0 ? 1.12 : 0.89), 0.6, 4); render(); }, { passive: false });
+
+// ════════════════ 图形调整控件 ════════════════
+function readNum(el, def){ const v = parseFloat(el.value); return isFinite(v) ? v : def; }
+function setWmm(v){
+  const a = S.art; if (!a) return;
+  v = clamp(v, 1, 300);
+  a.sx = v / a.local.w;
+  if (a.lock) a.sy = a.sx;
+  artChanged();
+}
+function setHmm(v){
+  const a = S.art; if (!a) return;
+  v = clamp(v, 1, 300);
+  a.sy = v / a.local.h;
+  if (a.lock) a.sx = a.sy;
+  artChanged();
+}
+function setRotDeg(v){ if (!S.art) return; S.art.rot = ((v % 360) + 360) % 360; artChanged(); }
+$("inW").addEventListener("change", e => { if (S.art) setWmm(readNum(e.target, artWmm(S.art))); else updateArtUI(); });
+$("inH").addEventListener("change", e => { if (S.art) setHmm(readNum(e.target, artHmm(S.art))); else updateArtUI(); });
+$("inRotRange").addEventListener("input", e => setRotDeg(+e.target.value));
+$("btnRotL").onclick = () => setRotDeg((S.art ? S.art.rot : 0) - 90);
+$("btnRotR").onclick = () => setRotDeg((S.art ? S.art.rot : 0) + 90);
+$("btnLock").onclick = () => {
+  const a = S.art; if (!a) return;
+  a.lock = !a.lock;
+  if (a.lock) a.sy = a.sx;   // 重新锁定时恢复等比
+  artChanged(false);
+};
+$("inCx").addEventListener("change", e => { if (S.art) { S.art.cx = clamp(readNum(e.target, S.art.cx), 0, S.device.w); artChanged(); } else updateArtUI(); });
+$("inCy").addEventListener("change", e => { if (S.art) { S.art.cy = clamp(readNum(e.target, S.art.cy), 0, S.device.h); artChanged(); } else updateArtUI(); });
+$("btnCenter").onclick = () => { if (S.art) { S.art.cx = S.device.w / 2; S.art.cy = S.device.h / 2; artChanged(); } };
+$("btnFlipH").onclick = () => { if (S.art) { S.art.flipH = !S.art.flipH; artChanged(); } };
+$("btnFlipV").onclick = () => { if (S.art) { S.art.flipV = !S.art.flipV; artChanged(); } };
+$("btnResetArt").onclick = () => { if (S.art) fitArt(true); };
+
+// ════════════════ 图形处理 / 路径处理 ════════════════
+// 对当前选中图层的轮廓几何做加工：仅边缘 / 斜纹填充 / 点状填充 / 简化 / 平滑。
+// 坐标系与图层 polys 相同（局部 mm，原点在图层左上）。
+
+/** 多环 even-odd 判定点是否在填充区域内 */
+function ppPointInPolys(polys, x, y){
+  let inside = false;
+  for (const pl of polys){
+    for (let i = 0, j = pl.length - 1; i < pl.length; j = i++){
+      const [xi, yi] = pl[i], [xj, yj] = pl[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+    }
+  }
+  return inside;
+}
+
+/** 斜纹填充：返回线段数组 [[x0,y0,x1,y1], ...]（局部坐标，even-odd 裁剪） */
+function ppHatch(polys, angleDeg, spacing){
+  const segs = [];
+  if (!polys.length || spacing <= 0.01) return segs;
+  const th = angleDeg * Math.PI / 180, c = Math.cos(-th), s = Math.sin(-th);
+  // 旋到水平扫描
+  const rot = polys.map(pl => pl.map(([x, y]) => [x * c - y * s, x * s + y * c]));
+  let y0 = Infinity, y1 = -Infinity, x0 = Infinity, x1 = -Infinity;
+  for (const pl of rot) for (const [x, y] of pl){
+    if (y < y0) y0 = y; if (y > y1) y1 = y;
+    if (x < x0) x0 = x; if (x > x1) x1 = x;
+  }
+  if (!isFinite(y0) || y1 - y0 < 1e-6) return segs;
+  const ci = Math.cos(th), si = Math.sin(th);
+  for (let y = y0 + spacing * 0.5; y < y1; y += spacing){
+    const xs = [];
+    for (const pl of rot){
+      for (let i = 0, j = pl.length - 1; i < pl.length; j = i++){
+        const [xi, yi] = pl[i], [xj, yj] = pl[j];
+        if ((yi > y) !== (yj > y)){
+          const t = (y - yi) / (yj - yi);
+          xs.push(xi + t * (xj - xi));
+        }
+      }
+    }
+    xs.sort((a, b) => a - b);
+    for (let k = 0; k + 1 < xs.length; k += 2){
+      if (xs[k + 1] - xs[k] < 0.02) continue;
+      const ax = xs[k], bx = xs[k + 1];
+      // 转回原坐标
+      segs.push([ax * ci - y * si, ax * si + y * ci, bx * ci - y * si, bx * si + y * ci]);
+    }
+  }
+  return segs;
+}
+
+/** 点状填充：在 even-odd 区域内按间距布点，每点生成一小段（便于矢量走刀） */
+function ppDots(polys, spacing){
+  const segs = [];
+  if (!polys.length || spacing <= 0.05) return segs;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const pl of polys) for (const [x, y] of pl){
+    if (x < x0) x0 = x; if (x > x1) x1 = x;
+    if (y < y0) y0 = y; if (y > y1) y1 = y;
+  }
+  const r = Math.max(0.04, spacing * 0.12); // 小段半长
+  for (let y = y0 + spacing * 0.5; y < y1; y += spacing){
+    for (let x = x0 + spacing * 0.5; x < x1; x += spacing){
+      if (ppPointInPolys(polys, x, y))
+        segs.push([x - r, y, x + r, y]);
+    }
+  }
+  return segs;
+}
+
+/** 备份/还原：首次处理前存 _origGroups */
+function ppBackup(L){
+  if (L._origGroups) return;
+  L._origGroups = JSON.parse(JSON.stringify(L.groups));
+}
+function ppRestore(L){
+  if (!L._origGroups) return false;
+  L.groups = L._origGroups;
+  delete L._origGroups;
+  return true;
+}
+
+function applyPathProcess(){
+  const L = S.art;
+  if (!L){ alert("请先在左侧选中一个图层"); return; }
+  const mode = (document.querySelector("#pathProcSeg button.on") || {}).dataset?.pp || "keep";
+  const angle = +$("ppAngle").value || 45;
+  const space = +$("ppSpace").value || 1.5;
+  const simp = +$("ppSimplify").value || 0;
+  const smooth = +$("ppSmooth").value || 0;
+
+  if (mode === "keep" && simp <= 0 && smooth <= 0){
+    alert("请先选择处理方式（仅保留边缘 / 斜纹填充 / 点状填充），或调整简化/平滑参数"); return;
+  }
+
+  ppBackup(L);
+  const src = JSON.parse(JSON.stringify(L._origGroups)); // 总是从原始几何处理，避免叠加
+  let newGroups = [];
+
+  if (mode === "edge"){
+    // 仅保留边缘：所有轮廓转为描边（fills 全 false）
+    newGroups = src.map(g => ({
+      ...g,
+      leaves: g.leaves.map(lf => ({
+        ...lf,
+        fills: lf.polys.map(() => false),
+        filled: false,
+      })),
+    }));
+  } else if (mode === "hatch" || mode === "dots"){
+    // 填充改写：把实色叶子换成线/点阵；描边叶子保持原样
+    newGroups = src.map(g => ({
+      ...g,
+      leaves: g.leaves.flatMap(lf => {
+        if (!lf.fills || !lf.fills.some(Boolean)){
+          // 非实色叶子：保留（可做简化/平滑）
+          return [lf];
+        }
+        const fillPolys = lf.polys.filter((_, i) => lf.fills[i]);
+        const strokePolys = lf.polys.filter((_, i) => !lf.fills[i]);
+        const segs = mode === "hatch" ? ppHatch(fillPolys, angle, space) : ppDots(fillPolys, space);
+        const out = [];
+        if (strokePolys.length) out.push({ polys: strokePolys, fills: strokePolys.map(() => false),
+                                           bbox: lf.bbox, on: lf.on, filled: false });
+        // 每条线段作为一个开放轮廓；合并成一个叶子便于勾选
+        const segPolys = segs.map(s => [[s[0], s[1]], [s[2], s[3]]]).filter(p => p.length >= 2);
+        if (segPolys.length){
+          let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+          for (const pl of segPolys) for (const [x, y] of pl){
+            if (x < x0) x0 = x; if (x > x1) x1 = x;
+            if (y < y0) y0 = y; if (y > y1) y1 = y;
+          }
+          out.push({ polys: segPolys, fills: segPolys.map(() => false),
+                     bbox: { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 }, on: lf.on, filled: false });
+        }
+        return out;
+      }),
+    }));
+  } else {
+    newGroups = src;
+  }
+
+  // 附加：简化 / 平滑（作用于最终每条轮廓）
+  if (simp > 0 || smooth > 0){
+    const eps = simp * 0.05; // 滑条 0~2 → 0~0.1mm（局部单位是 mm）
+    for (const g of newGroups) for (const lf of g.leaves){
+      lf.polys = lf.polys.map(pl => {
+        let out = pl;
+        if (eps > 0 && out.length > 3) out = simplifyPath(out, eps);
+        if (smooth > 0 && out.length > 2) out = smoothClosed(out, smooth);
+        return out.length >= 2 ? out : pl;
+      });
+      lf.fills = lf.polys.map((_, i) => !!(lf.fills && lf.fills[i]));
+    }
+  }
+
+  // 写回图层：重建 bbox
+  L.groups = newGroups;
+  for (const g of L.groups) for (const lf of g.leaves){
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const pl of lf.polys) for (const [x, y] of pl){
+      if (x < x0) x0 = x; if (x > x1) x1 = x;
+      if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    lf.bbox = { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
+    lf.filled = !!(lf.fills && lf.fills.some(Boolean));
+  }
+
+  artChanged(false);
+  renderLayerList();
+  render();
+  const nLeaf = L.groups.reduce((n, g) => n + g.leaves.length, 0);
+  const nPoly = L.groups.reduce((n, g) => n + g.leaves.reduce((m, lf) => m + lf.polys.length, 0), 0);
+  $("pathProcSeg").dataset.lastResult = `${nLeaf} 部件 / ${nPoly} 轮廓`;
+}
+
+$("pathProcSeg").querySelectorAll("button").forEach(b => b.onclick = () => {
+  $("pathProcSeg").querySelectorAll("button").forEach(x => x.classList.remove("on"));
+  b.classList.add("on");
+});
+["ppAngle", "ppSpace", "ppSimplify", "ppSmooth"].forEach(id => {
+  $(id).addEventListener("input", () => {
+    const v = $(id).value;
+    const lbl = $(id + "V");
+    if (lbl) lbl.textContent = id === "ppAngle" ? v : (+v).toFixed(id === "ppSpace" ? 1 : id === "ppSimplify" ? 2 : 0);
+  });
+});
+$("ppApply").onclick = applyPathProcess;
+$("ppRestore").onclick = () => {
+  const L = S.art;
+  if (!L){ alert("请先在左侧选中一个图层"); return; }
+  if (!ppRestore(L)){ alert("该图层没有可还原的处理记录"); return; }
+  artChanged(false); renderLayerList(); render();
+};
+
+// ════════════════ 画布拖拽：移动 / 缩放 / 旋转 ════════════════
+let artDrag = null;
+function cvPt(e){ const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+function screenToMm(pt){ const v = getView(); return [(pt.x - v.ox) / v.s, (pt.y - v.oy) / v.s]; }
+function screenHandles(){
+  if (!S.art) return null;
+  const v = getView(), a = S.art;
+  const cs = artCorners(a).map(p => ({ x: v.ox + p[0]*v.s, y: v.oy + p[1]*v.s }));
+  const tmx = (cs[0].x + cs[1].x) / 2, tmy = (cs[0].y + cs[1].y) / 2;
+  const ang = a.rot * Math.PI / 180;
+  const rot = { x: tmx + Math.sin(ang) * 30, y: tmy - Math.cos(ang) * 30 };
+  return { cs, rot };
+}
+function hitArt(pt){
+  const a = S.art; if (!a) return null;
+  const h = screenHandles(); if (!h) return null;
+  const d2 = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+  if (d2(pt, h.rot) <= 14) return { mode: "rot" };
+  for (let i = 0; i < 4; i++) if (d2(pt, h.cs[i]) <= 12) return { mode: "scale", corner: i };
+  const [mx, my] = screenToMm(pt);
+  const dx = mx - a.cx, dy = my - a.cy, r = -a.rot * Math.PI / 180;
+  const lx = dx * Math.cos(r) - dy * Math.sin(r), ly = dx * Math.sin(r) + dy * Math.cos(r);
+  if (Math.abs(lx) <= artWmm(a) / 2 && Math.abs(ly) <= artHmm(a) / 2) return { mode: "move" };
+  return null;
+}
+cv.addEventListener("pointerdown", e => {
+  if (!S.art) return;
+  const pt = cvPt(e), hit = hitArt(pt);
+  if (!hit) return;
+  e.preventDefault();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  if (S.previewing) cmdStopFrame();
+  const a = S.art, [mx, my] = screenToMm(pt);
+  // 注意：位移必须用「毫米坐标」做基准（ptM），不能拿毫米和屏幕像素相减
+  artDrag = { mode: hit.mode, pt, ptM: { x: mx, y: my }, sx: a.sx, sy: a.sy, cx: a.cx, cy: a.cy, rot: a.rot,
+              dist0: Math.hypot(mx - a.cx, my - a.cy), ang0: Math.atan2(my - a.cy, mx - a.cx) * 180 / Math.PI };
+  try { cv.setPointerCapture(e.pointerId); } catch(_){}
+  cv.style.cursor = hit.mode === "move" ? "grabbing" : hit.mode === "rot" ? "grabbing" : "nwse-resize";
+});
+cv.addEventListener("pointermove", e => {
+  if (!S.art) return;
+  const pt = cvPt(e);
+  if (!artDrag) {
+    const hit = hitArt(pt);
+    cv.style.cursor = !hit ? "" : hit.mode === "move" ? "move" : hit.mode === "rot" ? "grab" : "nwse-resize";
+    return;
+  }
+  e.preventDefault();
+  const a = S.art, dr = artDrag;
+  const [mx, my] = screenToMm(pt);
+  if (dr.mode === "move") {
+    a.cx = clamp(dr.cx + (mx - dr.ptM.x), 0, S.device.w);
+    a.cy = clamp(dr.cy + (my - dr.ptM.y), 0, S.device.h);
+  } else if (dr.mode === "rot") {
+    const ang = Math.atan2(my - a.cy, mx - a.cx) * 180 / Math.PI;
+    a.rot = ((dr.rot + ang - dr.ang0) % 360 + 360) % 360;
+  } else if (dr.mode === "scale") {
+    const f = clamp(Math.hypot(mx - a.cx, my - a.cy) / Math.max(dr.dist0, 1e-6), 0.02, 40);
+    a.sx = clamp(dr.sx * f, 0.004 / Math.max(a.local.w, 1e-9), 400 / Math.max(a.local.w, 1e-9));
+    a.sy = clamp(dr.sy * f, 0.004 / Math.max(a.local.h, 1e-9), 400 / Math.max(a.local.h, 1e-9));
+  }
+  updateArtUI(); render();
+});
+function endArtDrag(){
+  if (!artDrag) return;
+  artDrag = null; cv.style.cursor = "";
+  render();
+}
+cv.addEventListener("pointerup", endArtDrag);
+cv.addEventListener("pointercancel", endArtDrag);
+
+// ════════════════ 图层 / 部件 交互 ════════════════
+/** 深拷贝图层为副本：新 id / 不重名 / 位置微移，随后选中副本 */
+function duplicateLayer(L){
+  const d = S.device;
+  const clone = JSON.parse(JSON.stringify({
+    name: L.name, kind: L.kind, enabled: L.enabled, local: L.local,
+    groups: L.groups, _colorOff: L._colorOff,
+    sx: L.sx, sy: L.sy, cx: L.cx, cy: L.cy, rot: L.rot,
+    flipH: L.flipH, flipV: L.flipV, lock: L.lock, collapsed: L.collapsed,
+  }));
+  clone.id = ++layerSeq;
+  const names = new Set(S.layers.map(x => x.name));
+  const base = L.name.replace(/\s*副本(\s*\d+)?$/, "");
+  let name = base + " 副本", n = 1;
+  while (names.has(name)) name = base + " 副本 " + (++n);
+  clone.name = name;
+  clone.cx = Math.min(Math.max(0, L.cx + 3), d.w);
+  clone.cy = Math.min(Math.max(0, L.cy + 3), d.h);
+  clone.collapsed = !!L.collapsed;
+  S.layers.push(clone);
+  if (S.previewing) cmdStopFrame();
+  selectLayer(clone);
+}
+$("layerList").addEventListener("click", e => {
+  const layerEl = e.target.closest(".layer"); if (!layerEl) return;
+  const L = S.layers.find(x => x.id === +layerEl.dataset.id); if (!L) return;
+  if (e.target.closest(".del")) {
+    const i = S.layers.indexOf(L);
+    S.layers.splice(i, 1);
+    if (S.art === L) { if (S.previewing) cmdStopFrame(); S.art = S.layers[Math.min(i, S.layers.length - 1)] || null; }
+    renderLayerList(); updateArtUI(); render(); return;
+  }
+  if (e.target.closest(".dup")) { duplicateLayer(L); return; }
+  if (e.target.closest(".fold")) {
+    L.collapsed = !L.collapsed;
+    renderLayerList(); return;
+  }
+  const up = e.target.closest(".unpack");
+  if (up) {
+    const gi = +up.dataset.g; L.groups[gi].open = !L.groups[gi].open;
+    if (S.art !== L) { S.art = L; updateArtUI(); }
+    renderLayerList(); render(); return;
+  }
+  if (e.target.closest("input") || e.target.closest("label")) return;
+  if (S.art !== L) selectLayer(L);
+});
+$("layerList").addEventListener("change", e => {
+  const layerEl = e.target.closest(".layer"); if (!layerEl) return;
+  const L = S.layers.find(x => x.id === +layerEl.dataset.id); if (!L) return;
+  if (e.target.classList.contains("layer-chk")) L.enabled = e.target.checked;
+  else if (e.target.classList.contains("grp-chk")) { const g = L.groups[+e.target.dataset.g]; g.leaves.forEach(l => l.on = e.target.checked); }
+  else if (e.target.classList.contains("leaf-chk")) { const g = L.groups[+e.target.dataset.g]; g.leaves[+e.target.dataset.l].on = e.target.checked; }
+  else return;
+  if (S.previewing) cmdStopFrame();
+  if (S.art !== L) { S.art = L; }
+  renderLayerList(); updateArtUI(); render();
+});
+$("btnAdd").onclick = () => $("fileInput").click();
+$("btnClearLayers").onclick = () => {
+  if (!S.layers.length) return;
+  if (S.previewing) cmdStopFrame();
+  S.layers = []; S.art = null;
+  renderLayerList(); updateArtUI(); render();
+};
+
+// ════════════════ 主题切换（暗紫默认 / 暗青 / 亮白） ════════════════
+function applyTheme(name, persist = true){
+  if (!THEMES.includes(name)) name = "violet";
+  currentTheme = name;
+  document.documentElement.dataset.theme = name;
+  if (persist) { try { localStorage.setItem(THEME_KEY, name); } catch(e){} }
+  loadThemeColors();
+  const pal = layerPalette();
+  for (const L of S.layers) L.groups.forEach((g, gi) => { g.color = pal[(gi + (L._colorOff || 0)) % pal.length]; });
+  document.querySelectorAll("#themeSw button").forEach(b => b.classList.toggle("on", b.dataset.theme === name));
+  if (typeof renderLayerList === "function" && $("layerList")) renderLayerList();
+  if (typeof updateArtUI === "function" && S.layers.length !== undefined) { try { updateArtUI(); } catch(e){} }
+  if (typeof render === "function" && cv.width) render();
+}
+(function initTheme(){
+  let saved = "violet";
+  try { saved = localStorage.getItem(THEME_KEY) || "violet"; } catch(e){}
+  if (!THEMES.includes(saved)) saved = "violet";
+  applyTheme(saved, false);
+  $("themeSw").addEventListener("click", e => {
+    const b = e.target.closest("button[data-theme]"); if (!b) return;
+    applyTheme(b.dataset.theme);
+  });
+})();
+
+// ════════════════ 手机控制弹窗 ════════════════
+function renderRemoteModal(){
+  const box = $("remoteList"); if (!box) return;
+  if (!S.remote.length) { box.innerHTML = '<div class="hint">未检测到可用的局域网地址，请确认电脑已连接 Wi-Fi 或网线。</div>'; return; }
+  box.innerHTML = S.remote.map((r, i) => `
+    <div class="remote-item">
+      ${r.qr ? `<img alt="二维码" src="${r.qr}">` : ""}
+      <div class="info">
+        <div class="url mono">${escapeHtml(r.url)}</div>
+        <div class="hint" style="margin-top:4px">手机浏览器扫码或打开此地址<span class="copied" id="copied${i}">已复制</span></div>
+        <button class="btn sm" data-copy="${escapeHtml(r.url)}" style="margin-top:8px">复制地址</button>
+      </div>
+    </div>`).join("");
+}
+function showRemoteModal(show){
+  const m = $("remoteModal"); if (!m) return;
+  m.classList.toggle("show", show);
+  $("btnRemoteClose").onclick = () => m.classList.remove("show");
+  m.onclick = e => { if (e.target === m) m.classList.remove("show"); };
+  m.addEventListener("click", e => {
+    const b = e.target.closest("button[data-copy]"); if (!b) return;
+    const url = b.dataset.copy;
+    if (IS_HOST) hostSend({ cmd: "copy", text: url });
+    else { try { navigator.clipboard.writeText(url); } catch(_){} }
+    const tag = b.parentElement.querySelector(".copied");
+    if (tag) { tag.classList.add("show"); setTimeout(() => tag.classList.remove("show"), 1500); }
+  });
+}
+if (IS_WEBVIEW2) {
+  $("btnRemote").style.display = "";
+  $("btnRemote").onclick = () => { renderRemoteModal(); showRemoteModal(true); };
+}
+
+// ── 初始化 ──
+applyStatus(demoStatus());
+updateConnUI();
+renderLayerList();
+updateArtUI();
+resizeCanvas();
+bindBridge();
+bindImageWorkbench();
+bindTextWorkbench();
+</script>
+</body>
+</html>

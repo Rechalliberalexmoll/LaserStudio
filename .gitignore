@@ -1,0 +1,37 @@
+# ---- .NET build output ----
+**/bin/
+**/obj/
+*.user
+*.suo
+*.userosscache
+
+# ---- Android build output / generated assets ----
+android/build/
+android/*.apk
+android/*.apk.idsig
+android/assets/ui/
+
+# ---- Signing material (NEVER commit) ----
+android/laserstudio.keystore
+android/signing.local.ps1
+
+# ---- Fonts (large binaries, fetch locally) ----
+ui/fonts/
+.tmp-text/
+
+# ---- WorkBuddy local project data ----
+.workbuddy/
+
+# ---- Local verification artifacts (may contain private photos) ----
+real_image_contour_test.png
+
+# ---- IDE / OS noise ----
+.vs/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# ---- Logs ----
+*.log

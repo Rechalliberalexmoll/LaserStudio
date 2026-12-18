@@ -1,0 +1,5 @@
+# Copy this file to signing.local.ps1 and fill in your own passwords.
+# signing.local.ps1 is git-ignored. NEVER commit the real passwords or laserstudio.keystore.
+
+$LOCAL_STOREPASS = "replace-with-store-password"
+$LOCAL_KEYPASS   = "replace-with-key-password"

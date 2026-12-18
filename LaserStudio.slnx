@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LaserStudio.Cli/LaserStudio.Cli.csproj" />
+    <Project Path="src/LaserStudio.Core/LaserStudio.Core.csproj" />
+    <Project Path="src/LaserStudio.Desktop/LaserStudio.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LaserStudio.Core.Tests/LaserStudio.Core.Tests.csproj" />
+  </Folder>
+</Solution>
