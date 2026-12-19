@@ -568,6 +568,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none; width:15px; height:15px
       </div>
       <div class="prog"><i id="progBar"></i></div>
       <div class="prog-row"><span id="progLabel">进度</span><span class="mono" id="progPct">0%</span></div>
+      <div class="prog-row" style="margin-top:3px"><span id="etaLabel" style="color:var(--dim)">预计剩余</span><span class="mono" id="etaVal" style="color:var(--cy2)">–</span></div>
     </div>
 
     <div class="card">
@@ -767,6 +768,7 @@ const S = {
   engraving: false,     // 设备状态帧：雕刻中（0x10 或 0x08）
   jobPaused: false,     // 设备状态帧：已暂停（0x02）
   job: { sending: false, phase: "", percent: 0, packet: 0, total: 0 }, // 雕刻任务状态
+  timing: null,   // 雕刻用时估算：{ t0, samples, remainMs, lastPct, pausedAt, pauseMs }
 };
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
@@ -949,6 +951,7 @@ function applyStatus(st){
   $("progBar").style.width = pct + "%";
   $("progPct").textContent = pct + "%";
   $("progLabel").textContent = engraving ? "雕刻进度" : (S.previewing ? "预览进度（状态帧 [15]）" : "进度");
+  updateJobEta(engraving, paused, pct);
   // trail（轨迹默认关闭；开启时才记录）
   if (S.showTrail) {
     const last = S.trail[S.trail.length-1];
@@ -970,6 +973,59 @@ function applyStatus(st){
   // 状态帧更新了激光头位置/进度，必须触发画布重绘；
   // 否则只有拖动图形时 render() 才被调用，头和轨迹会"卡住"不刷新
   kick();
+}
+
+// ── 雕刻用时估算：基于固件上报的 progress 字节推算剩余时间 ──────────
+// 协议速度是 0~100 抽象值（无 mm/s 标定），状态帧也不回传真实速度，
+// 因此无法从参数精确算总时长；但固件会实时报进度，用「进度推进速率」推算剩余最可靠。
+function fmtEta(ms){
+  if (!isFinite(ms) || ms < 0) return "–";
+  const s = Math.round(ms / 1000);
+  if (s < 60) return s + " 秒";
+  const m = Math.floor(s / 60), ss = s % 60;
+  if (m < 60) return `${m} 分 ${ss} 秒`;
+  return `${Math.floor(m / 60)} 时 ${m % 60} 分`;
+}
+function updateJobEta(engraving, paused, pct){
+  const now = performance.now();
+  let T = S.timing;
+  if (!engraving){
+    // 未雕刻：若刚结束则显示总用时，随后清空
+    if (T && T.samples && T.samples.length){
+      $("etaLabel").textContent = "本次用时";
+      $("etaVal").textContent = fmtEta(T.samples[T.samples.length-1].t - T.t0 - T.pauseMs);
+    } else {
+      $("etaLabel").textContent = "预计剩余"; $("etaVal").textContent = "–";
+    }
+    if (pct === 0) S.timing = null;
+    return;
+  }
+  if (!T || T.reset){
+    S.timing = T = { t0: now, samples: [], remainMs: NaN, lastPct: -1, pauseMs: 0, pausedAt: 0 };
+  }
+  if (paused){
+    if (!T.pausedAt) T.pausedAt = now;
+    $("etaLabel").textContent = "预计剩余"; $("etaVal").textContent = "已暂停";
+    return;
+  }
+  if (T.pausedAt){ T.pauseMs += now - T.pausedAt; T.pausedAt = 0; }
+  // 进度推进时记录样本（固件进度常有跳变，取最近若干样本做线性回归更稳）
+  if (pct > T.lastPct && pct > 0){
+    T.lastPct = pct;
+    T.samples.push({ p: pct, t: now - T.t0 - T.pauseMs });
+    if (T.samples.length > 24) T.samples.shift();
+    const sm = T.samples;
+    if (sm.length >= 2){
+      const first = sm[0], last = sm[sm.length - 1];
+      const dp = last.p - first.p, dt = last.t - first.t;
+      if (dp > 0 && dt > 0){
+        const rate = dp / dt;                 // 每毫秒推进的百分点
+        T.remainMs = (100 - last.p) / rate;   // 剩余百分点 / 速率
+      }
+    }
+  }
+  $("etaLabel").textContent = "预计剩余";
+  $("etaVal").textContent = pct >= 100 ? "即将完成" : (isFinite(T.remainMs) ? fmtEta(T.remainMs) : "测量中…");
 }
 
 function updateDeviceInfo(){
@@ -3133,6 +3189,7 @@ function confirmJob(){
   $("jobModal").classList.remove("show");
   S.job = { sending: true, phase: "erasing", percent: 0, packet: 0, total: 0 };
   S.jobPaused = false;         // 新任务开始：清掉旧任务的暂停态（宿主会先中止旧任务）
+  S.timing = null;             // 新任务：重置用时估算
   updateJobUI();
   if (S.host){
     hostSend({ cmd: "startJob", mode: "raster", raster: job.raster, w: job.w, h: job.h,
