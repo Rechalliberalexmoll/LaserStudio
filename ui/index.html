@@ -170,6 +170,9 @@ input[type=range]::-webkit-slider-thumb{appearance:none; width:15px; height:15px
 /* ── canvas ── */
 .stage{position:relative; flex:1; min-height:0; border:1px solid var(--line); border-radius:var(--r); overflow:hidden; background:var(--bg);
   box-shadow:var(--stage-shadow)}
+.stage.drag-over{border-color:var(--cy); box-shadow:inset 0 0 0 2px rgba(var(--accent-rgb),.35), 0 0 0 3px rgba(var(--accent-rgb),.12)}
+.stage.drag-over::after{content:"松开即可导入画布"; position:absolute; inset:0; z-index:6; display:flex; align-items:center; justify-content:center;
+  font-size:16px; font-weight:700; color:var(--cy2); background:rgba(var(--accent-rgb),.1); pointer-events:none}
 .stage canvas{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none}
 /* 主题切换 */
 .theme-sw{display:flex; align-items:center; gap:2px; padding:3px; border-radius:10px; border:1px solid var(--line); background:var(--panel); flex:none}
@@ -3408,16 +3411,42 @@ $("doneClose") && ($("doneClose").onclick = () => {
   };
 })();
 
-["dragenter","dragover"].forEach(ev => $("stage").addEventListener(ev, e => { e.preventDefault(); $("drop").classList.add("over"); }));
-["dragleave","drop"].forEach(ev => $("stage").addEventListener(ev, e => { e.preventDefault(); $("drop").classList.remove("over"); }));
-$("stage").addEventListener("drop", e => {
-  e.preventDefault();
-  const f = e.dataTransfer.files[0];
-  if (!f) return;
-  if (/\.(svg|dxf)$/i.test(f.name)) importFile(f);
-  else if (/^image\//.test(f.type) || /\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name)) openImageWorkbench(f);
-  else alert("支持图片（JPG/PNG/WebP）与 SVG / DXF 矢量文件");
-});
+// ── 全局拖放导入：拖到窗口任意位置都导入画布，不触发浏览器默认打开文件 ──
+(function initGlobalDrop(){
+  let dragDepth = 0;
+  const hasFiles = e => !!(e.dataTransfer && e.dataTransfer.types && Array.prototype.indexOf.call(e.dataTransfer.types, "Files") >= 0);
+  const setOver = on => {
+    const stage = $("stage"), drop = $("drop");
+    if (stage) stage.classList.toggle("drag-over", on);
+    if (drop) drop.classList.toggle("over", on);
+  };
+  // 必须全局 preventDefault，否则浏览器会把文件当新页面打开
+  document.addEventListener("dragenter", e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); dragDepth++; setOver(true);
+  });
+  document.addEventListener("dragover", e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+  });
+  document.addEventListener("dragleave", e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    if (--dragDepth <= 0) { dragDepth = 0; setOver(false); }
+  });
+  document.addEventListener("drop", e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); e.stopPropagation();
+    dragDepth = 0; setOver(false);
+    const files = e.dataTransfer.files;
+    if (!files || !files.length) return;
+    // 一次拖多个文件：逐个导入
+    Array.prototype.forEach.call(files, f => importFile(f));
+  });
+  // 拖出窗口或松开后清理高亮
+  window.addEventListener("blur", () => { dragDepth = 0; setOver(false); });
+})();
 
 $("btnConnect").onclick = () => {
   if (S.host) {
