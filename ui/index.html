@@ -580,6 +580,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none; width:15px; height:15px
       <h3>加工控制</h3>
       <div class="actions">
         <button class="btn lime lg full" id="btnStart" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>开始雕刻</button>
+        <button class="btn lg full" id="btnRepeat" disabled title="使用上次任务的图形与参数立即重跑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>重复上次雕刻</button>
         <button class="btn lg" id="btnPause" disabled><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>暂停</button>
         <button class="btn lg danger" id="btnEStop"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>中止 0x07</button>
       </div>
@@ -769,6 +770,20 @@ input[type=range]::-webkit-slider-thumb{appearance:none; width:15px; height:15px
     <div class="modal-actions">
       <button class="btn sm" id="jobCancel">取消</button>
       <button class="btn lime sm" id="jobConfirm" disabled>确认出光</button>
+    </div>
+  </div>
+</div>
+
+<!-- 重复上次雕刻：轻量确认（上次已做过安全检查，这里只核对参数） -->
+<div class="modal" id="repeatModal">
+  <div class="modal-card" style="max-width:440px">
+    <h3 style="color:var(--accent)">↻ 重复上次雕刻</h3>
+    <div id="repeatSummary" class="job-summary mono"></div>
+    <div class="job-check" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="repeatSafe"><span>材料已放好，已佩戴护目镜，激光路径无杂物</span></div>
+    <div class="hint" style="color:var(--warn-txt)">将按上次的<b>图形与参数</b>重新下发；画布当前内容不影响本次任务。出光后请全程值守。</div>
+    <div class="modal-actions">
+      <button class="btn sm" id="repeatCancel">取消</button>
+      <button class="btn lime sm" id="repeatGo" disabled>确认重复</button>
     </div>
   </div>
 </div>
@@ -3231,12 +3246,35 @@ function updateJobUI(){
     ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>继续雕刻'
     : '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>暂停';
   $("btnPause").title = S.jobPaused ? "继续当前雕刻任务（0x09）" : "暂停当前雕刻任务（0x08）";
+  updateRepeatBtn();
   if (busy){
     const label = j.phase === "erasing" ? "清 Flash" : j.phase === "sending" ? "下发数据"
                 : j.phase === "paused" ? "已暂停" : "任务";
     $("progLabel").textContent = `${label} ${j.percent}%`;
     $("progPct").textContent = j.percent + "%";
   }
+}
+
+function openRepeatConfirm(){
+  const last = loadLastJob();
+  if (!last){ alert("没有可重复的上次雕刻记录"); return; }
+  if (!S.connected){ alert("请先连接设备"); return; }
+  if ((S.job && S.job.sending) || S.previewing){ alert("请先等待当前任务结束或停止预览"); return; }
+  const t = new Date(last.savedAt);
+  const time = isNaN(t.getTime()) ? "?" : t.toLocaleString("zh-CN", { month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit" });
+  $("repeatSummary").innerHTML =
+      `上次雕刻 <b>${last.name || "未命名"}</b> · ${time}<br>` +
+      `加工尺寸 <b>${last.wmm} × ${last.hmm} mm</b> · 栅格 ${last.w} × ${last.h} px<br>` +
+      `功率 <b>${last.power}%</b> · 速度 <b>${100 - last.speed}%</b> · 重复 <b>${last.repeat}</b> 次`;
+  $("repeatSafe").checked = false;
+  $("repeatGo").disabled = true;
+  $("repeatModal").classList.add("show");
+}
+function confirmRepeat(){
+  const last = loadLastJob();
+  $("repeatModal").classList.remove("show");
+  if (!last) return;
+  dispatchJob(last);
 }
 
 function openJobConfirm(){
@@ -3259,6 +3297,13 @@ function confirmJob(){
   const job = S._pendingJob;
   if (!job) return;
   $("jobModal").classList.remove("show");
+  saveLastJob(job);   // 记住本次任务，供"重复上次"使用
+  dispatchJob(job);
+}
+
+// 真正下发任务（首次雕刻与重复上次共用）
+function dispatchJob(job){
+  if (!job) return;
   S.job = { sending: true, phase: "erasing", percent: 0, packet: 0, total: 0 };
   S.jobPaused = false;         // 新任务开始：清掉旧任务的暂停态（宿主会先中止旧任务）
   S.timing = null;             // 新任务：重置用时估算
@@ -3385,6 +3430,11 @@ $("jobCancel").onclick = () => $("jobModal").classList.remove("show");
   $("jobConfirm").disabled = !(["jobSafe1","jobSafe2","jobSafe3"].every(x => $(x).checked));
 }));
 $("jobConfirm").onclick = confirmJob;
+// 重复上次雕刻
+$("btnRepeat").onclick = openRepeatConfirm;
+$("repeatCancel").onclick = () => $("repeatModal").classList.remove("show");
+$("repeatSafe").addEventListener("change", () => { $("repeatGo").disabled = !$("repeatSafe").checked; });
+$("repeatGo").onclick = confirmRepeat;
 $("btnPause").onclick = toggleJobPause;
 document.querySelectorAll(".jog button[data-dir]").forEach(b => b.onclick = () => cmdJog(b.dataset.dir));
 $("jogCenter").onclick = cmdCenter;
@@ -3396,6 +3446,33 @@ document.querySelectorAll("#stepSel button").forEach(b => b.onclick = () => {
 // ════════════════ 加工参数 / 预设（localStorage 持久化） ════════════════
 const PARAMS_KEY = "laserstudio.params";
 const PRESETS_KEY = "laserstudio.presets";
+const LASTJOB_KEY = "laserstudio.lastjob";
+
+// ── 上次雕刻任务（完整 job，供"重复上次"直接复用） ──
+function saveLastJob(job){
+  if (!job || job.mode !== "raster") return;
+  try {
+    localStorage.setItem(LASTJOB_KEY, JSON.stringify({
+      savedAt: Date.now(),
+      raster: job.raster, w: job.w, h: job.h, cx: job.cx, cy: job.cy,
+      power: job.power, speed: job.speed, repeat: job.repeat,
+      wmm: job.wmm, hmm: job.hmm, segCount: job.segCount, pointCount: job.pointCount,
+      solidCount: job.solidCount, lineCount: job.lineCount, bytes: job.bytes,
+      name: (S.art && S.art.name) || ""
+    }));
+    updateRepeatBtn();
+  } catch(e){ /* 存储容量不足时静默跳过，不影响雕刻 */ }
+}
+function loadLastJob(){
+  try { const j = JSON.parse(localStorage.getItem(LASTJOB_KEY) || "null"); return (j && j.raster && j.w && j.h) ? j : null; }
+  catch(e){ return null; }
+}
+function updateRepeatBtn(){
+  const btn = $("btnRepeat"); if (!btn) return;
+  const last = loadLastJob();
+  btn.disabled = !S.connected || !!(S.job && S.job.sending) || S.previewing || !last;
+  btn.title = last ? `重复上次雕刻（${last.name || "未命名"} · 功率${last.power}% · 速度${100 - last.speed}%）` : "还没有可重复的上次雕刻";
+}
 // 材质预设：数值取自原 App（AddMaterial: powerValue, depthValue；界面速度 = 100 - depthValue）
 const BUILTIN_PRESETS = [
   { id: "m_cork",    name: "软木 / 木材", power: 100, speed: 90, builtin: true },  // depth 10
