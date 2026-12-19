@@ -957,6 +957,7 @@ function updateConnUI(text, cls){
   if (S.connected) { chip.classList.add("ok"); $("modeText").textContent = text || "已连接"; $("btnConnect").innerHTML = "<span>断开</span>"; }
   else if (S.demo) { chip.className = "chip warn demo-chip"; $("modeText").textContent = "演示模拟器"; $("btnConnect").innerHTML = "<span>连接</span>"; }
   else { $("modeText").textContent = text || "未连接"; $("btnConnect").innerHTML = "<span>连接</span>"; }
+  if (typeof updateRepeatBtn === "function") updateRepeatBtn();
 }
 
 // ════════════════ 状态应用 ════════════════
@@ -3256,24 +3257,26 @@ function updateJobUI(){
 }
 
 function openRepeatConfirm(){
-  const last = loadLastJob();
-  if (!last){ alert("没有可重复的上次雕刻记录"); return; }
   if (!S.connected){ alert("请先连接设备"); return; }
   if ((S.job && S.job.sending) || S.previewing){ alert("请先等待当前任务结束或停止预览"); return; }
-  const t = new Date(last.savedAt);
-  const time = isNaN(t.getTime()) ? "?" : t.toLocaleString("zh-CN", { month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit" });
-  $("repeatSummary").innerHTML =
-      `上次雕刻 <b>${last.name || "未命名"}</b> · ${time}<br>` +
-      `加工尺寸 <b>${last.wmm} × ${last.hmm} mm</b> · 功率 <b>${last.power}%</b> · 速度 <b>${100 - last.speed}%</b><br>` +
+  const last = loadLastJob();
+  let summary;
+  if (last){
+    const t = new Date(last.savedAt);
+    const time = isNaN(t.getTime()) ? "?" : t.toLocaleString("zh-CN", { month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit" });
+    summary = `上次雕刻 <b>${last.name || "未命名"}</b> · ${time}<br>` +
+      `加工尺寸 <b>${last.wmm} × ${last.hmm} mm</b> · 功率 <b>${last.power}%</b> · 速度 <b>${100 - last.speed}%</b><br>`;
+  } else {
+    summary = `<b>PC 上没有上次记录</b>，但设备 Flash 里可能仍存着上一次下发的任务。<br>`;
+  }
+  $("repeatSummary").innerHTML = summary +
       `<span style="color:var(--cy)">直接启动设备内存中已保存的任务（等同按设备上的开始键），无需重新下发数据</span>`;
   $("repeatSafe").checked = false;
   $("repeatGo").disabled = true;
   $("repeatModal").classList.add("show");
 }
 function confirmRepeat(){
-  const last = loadLastJob();
   $("repeatModal").classList.remove("show");
-  if (!last) return;
   // 让设备重跑 Flash 里已存的任务：只发 0x10（等同设备面板的开始键）
   if (S.host){
     hostSend({ cmd: "repeat" });
@@ -3482,9 +3485,12 @@ function loadLastJob(){
 }
 function updateRepeatBtn(){
   const btn = $("btnRepeat"); if (!btn) return;
+  // 重复只依赖设备 Flash 里已存的任务，不依赖 PC 本地记录——连上设备就能用
+  btn.disabled = !S.connected || !!(S.job && S.job.sending) || S.previewing;
   const last = loadLastJob();
-  btn.disabled = !S.connected || !!(S.job && S.job.sending) || S.previewing || !last;
-  btn.title = last ? `重复上次雕刻（${last.name || "未命名"} · 功率${last.power}% · 速度${100 - last.speed}%）` : "还没有可重复的上次雕刻";
+  btn.title = last
+    ? `重复上次雕刻（${last.name || "未命名"} · 功率${last.power}% · 速度${100 - last.speed}%）`
+    : "启动设备内存中已保存的任务（等同按设备上的开始键）";
 }
 // 材质预设：数值取自原 App（AddMaterial: powerValue, depthValue；界面速度 = 100 - depthValue）
 const BUILTIN_PRESETS = [
