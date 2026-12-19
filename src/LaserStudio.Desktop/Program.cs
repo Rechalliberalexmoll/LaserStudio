@@ -282,8 +282,13 @@ internal sealed class MainForm : Form
                     break;
                 case "repeat":
                     // 重复上次雕刻：设备 Flash 里已存任务，只发 0x10 让它重跑（等同按设备上的开始键）
-                    try { _session?.Send(Proto.CmdStart); }
-                    catch (Exception ex) { Log("repeat error: " + ex.Message); }
+                    try
+                    {
+                        _jobCts?.Cancel();  // 清掉可能残留的旧任务状态
+                        _session?.Send(Proto.CmdStart);
+                        Post(new { type = "jobDone" });   // 通知 UI 结束"任务下发中"
+                    }
+                    catch (Exception ex) { Log("repeat error: " + ex.Message); Post(new { type = "jobError", message = ex.Message }); }
                     break;
                 case "copy":
                     try { Clipboard.SetText(root.TryGetProperty("text", out var tx) ? (tx.GetString() ?? "") : ""); } catch { }

@@ -3258,7 +3258,7 @@ function updateJobUI(){
 
 function openRepeatConfirm(){
   if (!S.connected){ alert("请先连接设备"); return; }
-  if ((S.job && S.job.sending) || S.previewing){ alert("请先等待当前任务结束或停止预览"); return; }
+  if ((S.job && S.job.sending) || S.engraving || S.jobPaused || S.previewing){ alert("请先等待当前雕刻结束或停止预览"); return; }
   const last = loadLastJob();
   let summary;
   if (last){
@@ -3277,21 +3277,19 @@ function openRepeatConfirm(){
 }
 function confirmRepeat(){
   $("repeatModal").classList.remove("show");
-  // 让设备重跑 Flash 里已存的任务：只发 0x10（等同设备面板的开始键）
+  // 让设备重跑 Flash 里已存的任务：只发 0x10（等同设备面板的开始键）。
+  // 没有数据下发过程，所以不进入 sending 状态——否则会卡在"任务下发中"等一个永不来的 jobDone。
+  S.timing = null; S._wasEngraving = false; S._peakPct = 0; S._userAborted = false;
+  // 显式清掉可能残留的"下发中"状态（上次卡住时留下的）
+  if (S.job) { S.job.sending = false; S.job.phase = "done"; S.job.percent = 100; }
   if (S.host){
     hostSend({ cmd: "repeat" });
-    S.job = { sending: true, phase: "erasing", percent: 0, packet: 0, total: 0 };
-    S.jobPaused = false; S.timing = null; S._wasEngraving = false; S._peakPct = 0;
+    // UI 由状态帧驱动：设备雕刻位一旦置起，按钮/进度自动更新
     updateJobUI();
   } else {
-    // 演示模式：模拟进度
-    S.job = { sending: true, phase: "erasing", percent: 0, packet: 0, total: 0 };
-    S.timing = null; S._wasEngraving = false; S._peakPct = 0; updateJobUI();
-    let p = 0; const t = setInterval(() => {
-      p += 20; S.job.percent = p; S.job.phase = "sending"; updateJobUI();
-      if (p >= 100){ clearInterval(t); S.job.sending = false; S.job.phase = "done";
-        demoDev.engraving = true; demoDev.paused = false; demoDev.progress = 0; updateJobUI(); }
-    }, 300);
+    // 演示模式：直接进入雕刻态模拟
+    demoDev.engraving = true; demoDev.paused = false; demoDev.progress = 0;
+    applyStatus(demoStatus());
   }
 }
 
@@ -3486,7 +3484,7 @@ function loadLastJob(){
 function updateRepeatBtn(){
   const btn = $("btnRepeat"); if (!btn) return;
   // 重复只依赖设备 Flash 里已存的任务，不依赖 PC 本地记录——连上设备就能用
-  btn.disabled = !S.connected || !!(S.job && S.job.sending) || S.previewing;
+  btn.disabled = !S.connected || !!(S.job && S.job.sending) || S.engraving || S.jobPaused || S.previewing;
   const last = loadLastJob();
   btn.title = last
     ? `重复上次雕刻（${last.name || "未命名"} · 功率${last.power}% · 速度${100 - last.speed}%）`
