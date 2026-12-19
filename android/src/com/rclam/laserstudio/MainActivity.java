@@ -2,6 +2,10 @@ package com.rclam.laserstudio;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothSocket;
@@ -47,11 +51,15 @@ public class MainActivity extends Activity {
     private static final UUID SPP_UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
     private static final int REQ_FILE = 1001;
     private static final int REQ_PERM = 1002;
+    private static final int REQ_NOTIFY = 1003;
+    private static final String CHANNEL_ID = "laserstudio_job";
+    private static final int NOTIFY_ID = 1001;
     private static final byte[] EMPTY = new byte[0];
 
     private WebView web;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private ValueCallback<Uri[]> fileCallback;
+    private volatile boolean notifyOn = true;   // 雕刻完成提醒开关（与 UI 同步）
 
     private final Object writeLock = new Object();
     private volatile BluetoothSocket btSocket;
@@ -68,6 +76,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        try { notifyOn = getSharedPreferences("laserstudio", MODE_PRIVATE).getBoolean("notify", true); } catch (Exception ignored) { }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         try {
             getWindow().setStatusBarColor(Color.parseColor("#1d1b1e"));
@@ -125,6 +134,7 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQ_PERM) sendHello();
+        if (requestCode == REQ_NOTIFY) { /* 通知权限结果：发送时再检查即可 */ }
     }
 
     @Override
@@ -192,6 +202,12 @@ public class MainActivity extends Activity {
                 sendFrame(0x09, EMPTY);
             } else if ("startJob".equals(cmd)) {
                 startJob(o);
+            } else if ("setNotify".equals(cmd)) {
+                notifyOn = o.optBoolean("on", true);
+                try { getSharedPreferences("laserstudio", MODE_PRIVATE).edit().putBoolean("notify", notifyOn).apply(); } catch (Exception ignored) { }
+                if (notifyOn) requestNotifyPermission();
+            } else if ("notifyDone".equals(cmd)) {
+                notifyDone(o.optString("title", "雕刻完成"), o.optString("text", "任务已结束"));
             } else if ("copy".equals(cmd)) {
                 final String text = o.optString("text");
                 ui.post(new Runnable() {
@@ -702,5 +718,45 @@ public class MainActivity extends Activity {
 
     private void sendError(String message) {
         sendSimple("error", message);
+    }
+
+    // ════════════════ 雕刻完成系统通知（参考 nova-uploader） ════════════════
+    private void requestNotifyPermission() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            try {
+                if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(new String[]{ Manifest.permission.POST_NOTIFICATIONS }, REQ_NOTIFY);
+            } catch (Exception ignored) { }
+        }
+    }
+    private void ensureChannel() {
+        if (Build.VERSION.SDK_INT < 26) return;
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null && nm.getNotificationChannel(CHANNEL_ID) == null) {
+                NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "雕刻任务", NotificationManager.IMPORTANCE_DEFAULT);
+                ch.setDescription("雕刻完成提醒");
+                nm.createNotificationChannel(ch);
+            }
+        } catch (Exception ignored) { }
+    }
+    private void notifyDone(String title, String text) {
+        if (!notifyOn) return;
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
+        try {
+            ensureChannel();
+            int pflags = Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0;
+            PendingIntent pi = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), pflags);
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                    ? new Notification.Builder(this, CHANNEL_ID) : new Notification.Builder(this);
+            b.setSmallIcon(android.R.drawable.stat_sys_download_done)
+                    .setContentTitle(title)
+                    .setContentText(text)
+                    .setAutoCancel(true)
+                    .setContentIntent(pi);
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.notify(NOTIFY_ID, b.build());
+        } catch (Exception ignored) { }
     }
 }

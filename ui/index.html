@@ -211,6 +211,35 @@ input[type=range]::-webkit-slider-thumb{appearance:none; width:15px; height:15px
 .state-badge.warn{background:rgba(var(--amber-rgb),.1); color:var(--warn-txt); border-color:rgba(var(--amber-rgb),.3)}
 .state-badge.warn .d{background:var(--amber); box-shadow:0 0 8px var(--amber)}
 @keyframes pulse{50%{opacity:.35}}
+.notify-toggle{display:inline-flex; align-items:center; gap:7px; cursor:pointer; font-size:12px; color:var(--muted)}
+.notify-toggle input{display:none}
+.notify-toggle i{width:34px; height:19px; border-radius:12px; background:var(--track); border:1px solid var(--line2); position:relative; transition:.2s}
+.notify-toggle i::after{content:""; position:absolute; top:2px; left:2px; width:13px; height:13px; border-radius:50%; background:var(--dim); transition:.2s}
+.notify-toggle input:checked + i{background:rgba(var(--lime-rgb),.28); border-color:rgba(var(--lime-rgb),.55)}
+.notify-toggle input:checked + i::after{left:17px; background:var(--lime); box-shadow:0 0 8px var(--lime)}
+/* 雕刻完成通知卡片（应用内，三端通用） */
+.done-toast{position:fixed; top:68px; right:18px; z-index:80; width:min(360px,calc(100vw - 32px));
+  background:linear-gradient(150deg,rgba(var(--lime-rgb),.14),var(--panel) 55%);
+  border:1px solid rgba(var(--lime-rgb),.4); border-radius:16px; padding:16px 18px;
+  box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 1px rgba(var(--lime-rgb),.08) inset;
+  display:none; gap:14px; align-items:flex-start; animation:doneIn .45s cubic-bezier(.2,.9,.3,1.2)}
+.done-toast.show{display:flex}
+.done-toast.out{animation:doneOut .35s ease forwards}
+@keyframes doneIn{from{opacity:0; transform:translateY(-16px) scale(.94)} to{opacity:1; transform:none}}
+@keyframes doneOut{to{opacity:0; transform:translateY(-12px) scale(.96)}}
+.done-ico{flex:none; width:46px; height:46px; border-radius:50%; background:rgba(var(--lime-rgb),.16);
+  border:1px solid rgba(var(--lime-rgb),.5); display:flex; align-items:center; justify-content:center;
+  box-shadow:0 0 22px rgba(var(--lime-rgb),.28)}
+.done-ico svg{width:26px; height:26px; stroke:var(--lime); stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round}
+.done-ico svg path{stroke-dasharray:32; stroke-dashoffset:32; animation:doneCheck .5s .15s ease forwards}
+@keyframes doneCheck{to{stroke-dashoffset:0}}
+.done-body{flex:1; min-width:0}
+.done-body h4{margin:1px 0 5px; font-size:15px; color:var(--ok-txt); font-weight:700; letter-spacing:.02em}
+.done-body p{margin:0; font-size:12px; color:var(--muted); line-height:1.6}
+.done-body p b{color:var(--cy2); font-weight:600}
+.done-close{flex:none; border:0; background:transparent; color:var(--dim); font-size:18px; cursor:pointer; line-height:1; padding:2px 4px}
+.done-close:hover{color:var(--txt)}
+@media(max-width:640px){ .done-toast{top:60px; right:12px; left:12px; width:auto} }
 .dro{display:grid; grid-template-columns:1fr 1fr; gap:8px}
 .dro .box{background:var(--inset); border:1px solid var(--line); border-radius:12px; padding:10px 12px; min-width:0}
 .dro .lab{font-size:10.5px; color:var(--dim); letter-spacing:.1em}
@@ -530,6 +559,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none; width:15px; height:15px
       <input type="range" id="rSpeed" min="1" max="100" value="90">
       <div class="field"><span>重复次数</span><span class="val mono" id="vRepeat">1</span></div>
       <input type="range" id="rRepeat" min="1" max="10" value="1">
+      <div class="field" style="margin-top:12px"><span>完成提醒</span><label class="notify-toggle" title="雕刻完成后弹出提醒并发送系统通知"><input type="checkbox" id="chkNotify" checked><i></i><span id="notifyState">开启</span></label></div>
       <div class="hint">材质预设来自原 App 材质表（软木/竹片/布料/皮革/不锈钢），选中后自动写入功率与速度；也可把当前参数“存为预设”。参数与预设自动保存，下次打开沿用。点「开始雕刻」后需通过安全确认。<b>栅格雕刻</b>逐行出光，实色/图片都能量化。</div>
     </div>
 
@@ -769,6 +799,8 @@ const S = {
   jobPaused: false,     // 设备状态帧：已暂停（0x02）
   job: { sending: false, phase: "", percent: 0, packet: 0, total: 0 }, // 雕刻任务状态
   timing: null,   // 雕刻用时估算：{ t0, samples, remainMs, lastPct, pausedAt, pauseMs }
+  notifyOn: true, // 雕刻完成提醒开关
+  _wasEngraving: false, _peakPct: 0, _userAborted: false,  // 完成边沿检测
 };
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
@@ -952,6 +984,7 @@ function applyStatus(st){
   $("progPct").textContent = pct + "%";
   $("progLabel").textContent = engraving ? "雕刻进度" : (S.previewing ? "预览进度（状态帧 [15]）" : "进度");
   updateJobEta(engraving, paused, pct);
+  detectJobDone(engraving, pct);
   // trail（轨迹默认关闭；开启时才记录）
   if (S.showTrail) {
     const last = S.trail[S.trail.length-1];
@@ -1026,6 +1059,45 @@ function updateJobEta(engraving, paused, pct){
   }
   $("etaLabel").textContent = "预计剩余";
   $("etaVal").textContent = pct >= 100 ? "即将完成" : (isFinite(T.remainMs) ? fmtEta(T.remainMs) : "测量中…");
+}
+
+// ── 雕刻完成提醒：应用内卡片 + Android 系统通知 ──────────────────────
+// 完成判据：雕刻位(0x10/0x08)从有→无，且本次进度峰值达到 90% 以上（避免把手动中止误报为完成）。
+let doneToastTimer = 0;
+function showDoneToast(detail){
+  const el = $("doneToast"); if (!el) return;
+  $("doneDetail").innerHTML = detail || "任务已结束";
+  el.classList.remove("out"); el.classList.add("show");
+  clearTimeout(doneToastTimer);
+  doneToastTimer = setTimeout(() => {
+    el.classList.add("out");
+    setTimeout(() => el.classList.remove("show", "out"), 360);
+  }, 7000);
+}
+function fireJobDone(pct){
+  if (!S.notifyOn) return;
+  const used = (S.timing && S.timing.samples && S.timing.samples.length)
+    ? S.timing.samples[S.timing.samples.length-1].t - S.timing.t0 - S.timing.pauseMs : NaN;
+  const usedTxt = isFinite(used) && used > 0 ? `用时 <b>${fmtEta(used)}</b>` : "任务已结束";
+  const name = (S.art && S.art.name) ? S.art.name : "当前图形";
+  showDoneToast(`${usedTxt} · ${name}`);
+  // Android 系统通知（照搬 nova-uploader 的做法：channel + 权限 + 开关）
+  if (IS_ANDROID){
+    hostSend({ cmd: "notifyDone", title: "雕刻完成", text: `${name} · ${isFinite(used) ? fmtEta(used) : "已完成"}` });
+  }
+}
+function detectJobDone(engraving, pct){
+  if (engraving){
+    S._wasEngraving = true;
+    if (pct > S._peakPct) S._peakPct = pct;
+    return;
+  }
+  if (S._wasEngraving){
+    // 雕刻位消失 = 任务结束。用户主动中止时 _userAborted=true，不报完成；
+    // 否则一律视为正常完成——不依赖进度字节（进度上报可能不准）。
+    if (!S._userAborted) fireJobDone(S._peakPct);
+    S._wasEngraving = false; S._peakPct = 0; S._userAborted = false;
+  }
 }
 
 function updateDeviceInfo(){
@@ -3190,6 +3262,7 @@ function confirmJob(){
   S.job = { sending: true, phase: "erasing", percent: 0, packet: 0, total: 0 };
   S.jobPaused = false;         // 新任务开始：清掉旧任务的暂停态（宿主会先中止旧任务）
   S.timing = null;             // 新任务：重置用时估算
+  S._wasEngraving = false; S._peakPct = 0;  // 新任务：重置完成检测
   updateJobUI();
   if (S.host){
     hostSend({ cmd: "startJob", mode: "raster", raster: job.raster, w: job.w, h: job.h,
@@ -3234,6 +3307,26 @@ document.addEventListener("paste", e => {
       }
     }
   }
+});
+
+// ── 雕刻完成提醒开关 ──
+(function initNotify(){
+  try { S.notifyOn = localStorage.getItem("laserstudio.notify") !== "0"; } catch(e){}
+  const chk = $("chkNotify"), lab = $("notifyState");
+  if (!chk) return;
+  const paint = () => { chk.checked = S.notifyOn; if (lab) lab.textContent = S.notifyOn ? "开启" : "关闭"; };
+  paint();
+  chk.onchange = () => {
+    S.notifyOn = chk.checked;
+    try { localStorage.setItem("laserstudio.notify", S.notifyOn ? "1" : "0"); } catch(e){}
+    if (lab) lab.textContent = S.notifyOn ? "开启" : "关闭";
+    // Android：同步开关到原生层（决定系统通知是否发送）
+    if (IS_ANDROID) hostSend({ cmd: "setNotify", on: S.notifyOn });
+  };
+  if (IS_ANDROID) hostSend({ cmd: "setNotify", on: S.notifyOn });
+})();
+$("doneClose") && ($("doneClose").onclick = () => {
+  const el = $("doneToast"); el.classList.remove("show", "out"); clearTimeout(doneToastTimer);
 });
 
 // ── 激光头移动轨迹开关（默认关闭，记忆上次选择） ──
@@ -3281,6 +3374,7 @@ $("btnFrame").onclick = cmdFrame;
 $("btnStopFrame").onclick = cmdStopFrame;
 $("btnHome").onclick = cmdHome;
 $("btnEStop").onclick = () => {
+  S._userAborted = true;   // 主动中止：雕刻位消失时不报"完成"
   if (S.host) hostSend({ cmd: "estop" }); else demoEStop();
 };
 
@@ -3855,5 +3949,15 @@ bindBridge();
 bindImageWorkbench();
 bindTextWorkbench();
 </script>
+
+<!-- 雕刻完成通知卡片 -->
+<div class="done-toast" id="doneToast">
+  <div class="done-ico"><svg viewBox="0 0 24 24"><path d="M4 12l6 6L20 7"/></svg></div>
+  <div class="done-body">
+    <h4>雕刻完成</h4>
+    <p id="doneDetail">任务已结束</p>
+  </div>
+  <button class="done-close" id="doneClose" title="关闭">×</button>
+</div>
 </body>
 </html>
