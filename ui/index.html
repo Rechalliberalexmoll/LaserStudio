@@ -780,7 +780,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none; width:15px; height:15px
     <h3 style="color:var(--accent)">↻ 重复上次雕刻</h3>
     <div id="repeatSummary" class="job-summary mono"></div>
     <div class="job-check" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="repeatSafe"><span>材料已放好，已佩戴护目镜，激光路径无杂物</span></div>
-    <div class="hint" style="color:var(--warn-txt)">将按上次的<b>图形与参数</b>重新下发；画布当前内容不影响本次任务。出光后请全程值守。</div>
+    <div class="hint" style="color:var(--warn-txt)">将启动设备内存中<b>已保存的任务</b>（等同按设备面板的开始键）；画布当前内容不影响本次任务。出光后请全程值守。</div>
     <div class="modal-actions">
       <button class="btn sm" id="repeatCancel">取消</button>
       <button class="btn lime sm" id="repeatGo" disabled>确认重复</button>
@@ -3264,8 +3264,8 @@ function openRepeatConfirm(){
   const time = isNaN(t.getTime()) ? "?" : t.toLocaleString("zh-CN", { month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit" });
   $("repeatSummary").innerHTML =
       `上次雕刻 <b>${last.name || "未命名"}</b> · ${time}<br>` +
-      `加工尺寸 <b>${last.wmm} × ${last.hmm} mm</b> · 栅格 ${last.w} × ${last.h} px<br>` +
-      `功率 <b>${last.power}%</b> · 速度 <b>${100 - last.speed}%</b> · 重复 <b>${last.repeat}</b> 次`;
+      `加工尺寸 <b>${last.wmm} × ${last.hmm} mm</b> · 功率 <b>${last.power}%</b> · 速度 <b>${100 - last.speed}%</b><br>` +
+      `<span style="color:var(--cy)">直接启动设备内存中已保存的任务（等同按设备上的开始键），无需重新下发数据</span>`;
   $("repeatSafe").checked = false;
   $("repeatGo").disabled = true;
   $("repeatModal").classList.add("show");
@@ -3274,7 +3274,22 @@ function confirmRepeat(){
   const last = loadLastJob();
   $("repeatModal").classList.remove("show");
   if (!last) return;
-  dispatchJob(last);
+  // 让设备重跑 Flash 里已存的任务：只发 0x10（等同设备面板的开始键）
+  if (S.host){
+    hostSend({ cmd: "repeat" });
+    S.job = { sending: true, phase: "erasing", percent: 0, packet: 0, total: 0 };
+    S.jobPaused = false; S.timing = null; S._wasEngraving = false; S._peakPct = 0;
+    updateJobUI();
+  } else {
+    // 演示模式：模拟进度
+    S.job = { sending: true, phase: "erasing", percent: 0, packet: 0, total: 0 };
+    S.timing = null; S._wasEngraving = false; S._peakPct = 0; updateJobUI();
+    let p = 0; const t = setInterval(() => {
+      p += 20; S.job.percent = p; S.job.phase = "sending"; updateJobUI();
+      if (p >= 100){ clearInterval(t); S.job.sending = false; S.job.phase = "done";
+        demoDev.engraving = true; demoDev.paused = false; demoDev.progress = 0; updateJobUI(); }
+    }, 300);
+  }
 }
 
 function openJobConfirm(){
@@ -3448,23 +3463,21 @@ const PARAMS_KEY = "laserstudio.params";
 const PRESETS_KEY = "laserstudio.presets";
 const LASTJOB_KEY = "laserstudio.lastjob";
 
-// ── 上次雕刻任务（完整 job，供"重复上次"直接复用） ──
+// ── 上次雕刻摘要（仅用于显示；任务本身存在设备 Flash 里，重复只发 0x10） ──
 function saveLastJob(job){
   if (!job || job.mode !== "raster") return;
   try {
     localStorage.setItem(LASTJOB_KEY, JSON.stringify({
       savedAt: Date.now(),
-      raster: job.raster, w: job.w, h: job.h, cx: job.cx, cy: job.cy,
       power: job.power, speed: job.speed, repeat: job.repeat,
-      wmm: job.wmm, hmm: job.hmm, segCount: job.segCount, pointCount: job.pointCount,
-      solidCount: job.solidCount, lineCount: job.lineCount, bytes: job.bytes,
+      wmm: job.wmm, hmm: job.hmm, bytes: job.bytes,
       name: (S.art && S.art.name) || ""
     }));
     updateRepeatBtn();
-  } catch(e){ /* 存储容量不足时静默跳过，不影响雕刻 */ }
+  } catch(e){ /* 存储失败不影响雕刻 */ }
 }
 function loadLastJob(){
-  try { const j = JSON.parse(localStorage.getItem(LASTJOB_KEY) || "null"); return (j && j.raster && j.w && j.h) ? j : null; }
+  try { const j = JSON.parse(localStorage.getItem(LASTJOB_KEY) || "null"); return (j && j.savedAt) ? j : null; }
   catch(e){ return null; }
 }
 function updateRepeatBtn(){

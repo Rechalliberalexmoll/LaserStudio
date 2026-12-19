@@ -202,6 +202,9 @@ public class MainActivity extends Activity {
                 sendFrame(0x09, EMPTY);
             } else if ("startJob".equals(cmd)) {
                 startJob(o);
+            } else if ("repeat".equals(cmd)) {
+                // 重复上次雕刻：设备 Flash 已有任务，只发 0x10 启动（等同设备面板的开始键）
+                try { sendFrame(0x10, EMPTY); } catch (Exception ignored) { }
             } else if ("setNotify".equals(cmd)) {
                 notifyOn = o.optBoolean("on", true);
                 try { getSharedPreferences("laserstudio", MODE_PRIVATE).edit().putBoolean("notify", notifyOn).apply(); } catch (Exception ignored) { }

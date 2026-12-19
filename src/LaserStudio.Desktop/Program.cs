@@ -280,6 +280,11 @@ internal sealed class MainForm : Form
                 case "startJob":
                     await HandleStartJobAsync(root);
                     break;
+                case "repeat":
+                    // 重复上次雕刻：设备 Flash 里已存任务，只发 0x10 让它重跑（等同按设备上的开始键）
+                    try { _session?.Send(Proto.CmdStart); }
+                    catch (Exception ex) { Log("repeat error: " + ex.Message); }
+                    break;
                 case "copy":
                     try { Clipboard.SetText(root.TryGetProperty("text", out var tx) ? (tx.GetString() ?? "") : ""); } catch { }
                     break;
