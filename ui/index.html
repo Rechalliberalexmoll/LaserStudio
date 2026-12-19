@@ -559,7 +559,6 @@ input[type=range]::-webkit-slider-thumb{appearance:none; width:15px; height:15px
       <input type="range" id="rSpeed" min="1" max="100" value="90">
       <div class="field"><span>重复次数</span><span class="val mono" id="vRepeat">1</span></div>
       <input type="range" id="rRepeat" min="1" max="10" value="1">
-      <div class="field" style="margin-top:12px"><span>完成提醒</span><label class="notify-toggle" title="雕刻完成后弹出提醒并发送系统通知"><input type="checkbox" id="chkNotify" checked><i></i><span id="notifyState">开启</span></label></div>
       <div class="hint">材质预设来自原 App 材质表（软木/竹片/布料/皮革/不锈钢），选中后自动写入功率与速度；也可把当前参数“存为预设”。参数与预设自动保存，下次打开沿用。点「开始雕刻」后需通过安全确认。<b>栅格雕刻</b>逐行出光，实色/图片都能量化。</div>
     </div>
 
@@ -599,6 +598,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none; width:15px; height:15px
       <div class="prog"><i id="progBar"></i></div>
       <div class="prog-row"><span id="progLabel">进度</span><span class="mono" id="progPct">0%</span></div>
       <div class="prog-row" style="margin-top:3px"><span id="etaLabel" style="color:var(--dim)">预计剩余</span><span class="mono" id="etaVal" style="color:var(--cy2)">–</span></div>
+      <div class="prog-row" style="margin-top:8px"><span style="color:var(--dim)">完成提醒</span><label class="notify-toggle" title="雕刻完成后弹出提醒并发送系统通知"><input type="checkbox" id="chkNotify" checked><i></i><span id="notifyState">开启</span></label></div>
     </div>
 
     <div class="card">
