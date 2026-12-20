@@ -917,7 +917,12 @@ function onHostMessage(m){
       updateConnUI(m.message || "连接失败", "err");
       break;
     case "disconnected":
-      S.connected = false; updateConnUI("未连接"); break;
+      S.connected = false;
+      // 断开（如电脑睡眠唤醒后串口失效）时清掉所有卡住的任务状态，
+      // 否则会永远停在"任务下发中/雕刻中"，无法开始下一次雕刻。
+      resetJobStateOnDisconnect();
+      updateConnUI("连接已断开", "warn");
+      break;
     case "status":
       applyStatus(m.st);
       break;
@@ -3296,6 +3301,15 @@ function confirmRepeat(){
   }
 }
 
+// 断线/异常时清理任务状态，避免永远卡在"任务下发中"或"雕刻中"
+function resetJobStateOnDisconnect(){
+  S.job = { sending: false, phase: "", percent: 0, packet: 0, total: 0 };
+  S.jobPaused = false; S.engraving = false; S.previewing = false;
+  S.timing = null; S._wasEngraving = false; S._peakPct = 0; S._userAborted = false;
+  if (S._pendingJob) S._pendingJob = null;
+  updateJobUI();
+  try { render(); } catch(e){}
+}
 function openJobConfirm(){
   const job = buildRasterJob();
   if (!job){ alert("没有可雕刻的图形：请先导入并勾选要加工的部件"); return; }

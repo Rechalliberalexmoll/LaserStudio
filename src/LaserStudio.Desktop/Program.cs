@@ -50,6 +50,10 @@ internal sealed class MainForm : Form
     private string[] _remoteUrls = Array.Empty<string>();
     private object? _connectedPayload;
     private string _lastStatusJson = "";
+    private long _lastStatusAt;                  // 最后一次收到状态帧的时间（用于断线检测）
+    private volatile bool _reconnecting;         // 自动重连进行中
+    private const int StatusTimeoutMs = 3000;    // 超过 3 秒无状态帧视为断线
+    private const int ReconnectRetryMs = 2000;   // 自动重连失败后的重试间隔
 
     public MainForm()
     {
@@ -77,7 +81,14 @@ internal sealed class MainForm : Form
         {
             if (_session != null && _ready)
             {
-                try { _session.Send(Proto.CmdQuery); } catch { /* 轮询失败忽略，靠状态超时提示 */ }
+                try { _session.Send(Proto.CmdQuery); }
+                catch { /* 发送失败交给下面的超时检测处理 */ }
+                // 断线检测：电脑睡眠唤醒后串口失效，长时间收不到状态帧即判定断开
+                if (_lastStatusAt > 0 && Environment.TickCount64 - _lastStatusAt > StatusTimeoutMs)
+                {
+                    Log("status timeout -> disconnected, auto reconnect");
+                    HandleUnexpectedDisconnect();
+                }
             }
         };
         HandleCreated += (_, _) => TryEnableDarkTitleBar();
@@ -236,10 +247,12 @@ internal sealed class MainForm : Form
                         break;
                     }
                     string port = root.TryGetProperty("port", out var p) ? (p.GetString() ?? "") : "";
+                    _reconnecting = false;   // 手动连接：取消自动重连循环，避免竞争
                     await ConnectAsync(port);
                     break;
                 case "disconnect":
                     if (from != null) { from.SendText("{\"type\":\"disconnected\"}"); break; }
+                    _reconnecting = false;   // 手动断开：取消自动重连
                     Disconnect();
                     Post(new { type = "disconnected" });
                     break;
@@ -528,13 +541,44 @@ internal sealed class MainForm : Form
         _poll.Stop();
         _connectedPayload = null;
         _lastStatusJson = "";
+        _lastStatusAt = 0;
         try { _session?.StatusUpdated -= OnStatus; _session?.Dispose(); } catch { }
         try { _transport?.Dispose(); } catch { }
         _session = null; _transport = null;
     }
 
+    // 意外断线（睡眠唤醒/串口失效）：通知 UI 清理卡死状态，并后台自动重连
+    private void HandleUnexpectedDisconnect()
+    {
+        if (_reconnecting) return;
+        _reconnecting = true;
+        string port = _port;
+        Log($"HandleUnexpectedDisconnect port={port}");
+        Disconnect();
+        Post(new { type = "disconnected" });   // UI 清掉"任务下发中/雕刻中"等卡死状态
+        if (string.IsNullOrWhiteSpace(port)) { _reconnecting = false; return; }
+        _ = Task.Run(async () =>
+        {
+            int attempt = 0;
+            while (_reconnecting && attempt < 10)
+            {
+                attempt++;
+                Log($"auto reconnect attempt {attempt} port={port}");
+                try
+                {
+                    await ConnectAsync(port).ConfigureAwait(false);
+                    if (_session != null && _ready) { Log("auto reconnect OK"); break; }
+                }
+                catch (Exception ex) { Log("auto reconnect err: " + ex.Message); }
+                await Task.Delay(ReconnectRetryMs).ConfigureAwait(false);
+            }
+            _reconnecting = false;
+        });
+    }
+
     private void OnStatus(StatusFrame st)
     {
+        _lastStatusAt = Environment.TickCount64;
         _devW = (int)Math.Round(st.WorkWidthMm / st.PixelSizeMm);
         _devH = (int)Math.Round(st.WorkHeightMm / st.PixelSizeMm);
         Post(new
