@@ -916,6 +916,20 @@ function onHostMessage(m){
     case "error":
       updateConnUI(m.message || "连接失败", "err");
       break;
+    case "shortcutResolved":
+      {
+        // 宿主解析 .lnk 后回传的目标文件内容：还原为 File 走正常导入
+        const bin = atob(m.data || ""); const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        const f = new File([arr], m.name || "shortcut.svg");
+        updateConnUI("已连接");
+        importFile(f);
+        break;
+      }
+    case "shortcutError":
+      updateConnUI(m.message || "快捷方式解析失败", "err");
+      alert(m.message || "快捷方式解析失败");
+      break;
     case "disconnected":
       S.connected = false;
       // 断开（如电脑睡眠唤醒后串口失效）时清掉所有卡住的任务状态，
@@ -1285,13 +1299,26 @@ function selectLayer(L, render_ = true){
   renderLayerList(); updateArtUI(); render();
 }
 
+function bufToBase64(buf){
+  const bytes = new Uint8Array(buf); const CH = 0x8000; let bin = "";
+  for (let i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  return btoa(bin);
+}
 async function importFile(file){
   const name = file.name, low = name.toLowerCase();
   try {
+    // Windows 快捷方式：把 .lnk 字节交给桌面宿主解析出目标文件，再走正常导入
+    if (low.endsWith(".lnk")){
+      if (!IS_WEBVIEW2){ alert("快捷方式导入需要电脑桌面端；手机端请直接选择 SVG / DXF / 图片文件"); return; }
+      if (!S.connected && !S.host){ alert("快捷方式需通过桌面端导入"); return; }
+      hostSend({ cmd: "resolveShortcut", data: bufToBase64(await file.arrayBuffer()) });
+      updateConnUI("正在解析快捷方式…", "warn");
+      return;
+    }
     if (low.endsWith(".dxf")) { importDxfText(await file.text(), name); return; }
     if (low.endsWith(".svg") || file.type === "image/svg+xml") { await importSvgText(await file.text(), name); return; }
     if (/^image\//.test(file.type) && !/svg/.test(file.type)) { openImageWorkbench(file); return; }
-    alert("支持图片（JPG/PNG/WebP）与 SVG / DXF 矢量文件");
+    alert("支持图片（JPG/PNG/WebP）与 SVG / DXF 矢量文件、Windows 快捷方式(.lnk)");
   } catch (e) { alert("导入失败：" + (e && e.message ? e.message : e)); }
 }
 

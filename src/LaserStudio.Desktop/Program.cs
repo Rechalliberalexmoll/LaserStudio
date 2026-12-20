@@ -303,6 +303,26 @@ internal sealed class MainForm : Form
                     }
                     catch (Exception ex) { Log("repeat error: " + ex.Message); Post(new { type = "jobError", message = ex.Message }); }
                     break;
+                case "resolveShortcut":
+                    // 解析 Windows .lnk 快捷方式：读其指向的目标 SVG/DXF/图片内容并回传（只发本机 WebView）
+                    try
+                    {
+                        string b64 = root.TryGetProperty("data", out var sd) ? (sd.GetString() ?? "") : "";
+                        byte[] lnk = Convert.FromBase64String(b64);
+                        string? target = ResolveShortcutTarget(lnk);
+                        if (target == null || !File.Exists(target))
+                        {
+                            Post(new { type = "shortcutError", message = target == null ? "无法解析快捷方式目标" : "快捷方式指向的文件不存在：" + target }, broadcast: false);
+                        }
+                        else
+                        {
+                            var bytes = File.ReadAllBytes(target);
+                            string name = Path.GetFileName(target);
+                            Post(new { type = "shortcutResolved", name, target, data = Convert.ToBase64String(bytes) }, broadcast: false);
+                        }
+                    }
+                    catch (Exception ex) { Post(new { type = "shortcutError", message = ex.Message }, broadcast: false); }
+                    break;
                 case "copy":
                     try { Clipboard.SetText(root.TryGetProperty("text", out var tx) ? (tx.GetString() ?? "") : ""); } catch { }
                     break;
@@ -457,6 +477,70 @@ internal sealed class MainForm : Form
             // 与 StartJobAsync 的空闲判据一致：非雕刻、非暂停
             try { await _session.WaitStatusAsync(s => !s.IsEngraving && !s.IsPaused, 3000); } catch { }
         }
+    }
+
+    /// <summary>从 .lnk (Shell Link) 二进制中提取目标文件路径。
+    /// 依次尝试：UTF-16LE 字符串中的绝对路径、LinkInfo 中的本地路径、ANSI 字符串中的绝对路径。</summary>
+    private static string? ResolveShortcutTarget(byte[] lnk)
+    {
+        if (lnk == null || lnk.Length < 20) return null;
+        var candidates = new List<string>();
+        // 1) UTF-16LE：扫描所有以盘符开头的绝对路径子串
+        try
+        {
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i + 1 < lnk.Length; i += 2)
+            {
+                char c = BitConverter.ToChar(lnk, i);
+                if (c >= 0x20 && c != 0x7f) sb.Append(c);
+                else { if (sb.Length > 4) candidates.Add(sb.ToString()); sb.Clear(); }
+            }
+            if (sb.Length > 4) candidates.Add(sb.ToString());
+        }
+        catch { }
+        // 2) ANSI/Latin1 字符串
+        try
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (byte b in lnk)
+            {
+                if (b >= 0x20 && b != 0x7f) sb.Append((char)b);
+                else { if (sb.Length > 4) candidates.Add(sb.ToString()); sb.Clear(); }
+            }
+            if (sb.Length > 4) candidates.Add(sb.ToString());
+        }
+        catch { }
+        string[] exts = { ".svg", ".dxf", ".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif" };
+        // 收集所有候选串（含被 ' ; 连接的一整串），先直接找"绝对路径 + 扩展名"
+        string all = string.Join("\n", candidates);
+        foreach (var ext in exts)
+        {
+            // 直接匹配带扩展名的绝对路径（可能含空格，如 "build project"）
+            // 盘符开头、以扩展名结尾的一段（允许空格与前导路径）
+            var direct = System.Text.RegularExpressions.Regex.Match(all,
+                @"[A-Za-z]:\\[^\r\n;'\x00]*?" + ext.Replace(".", "\\.") + @"(?=$|[;'\r\n\x00])",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            if (direct.Success) return direct.Value.Replace('/', '\\');
+        }
+        // .lnk 常见布局：目标文件名(相对路径) + 工作目录(绝对路径, 无文件名)。
+        // 取"带扩展名的文件名" + "绝对路径目录" 拼接。
+        string? fileName = null, workDir = null;
+        foreach (var ext in exts)
+        {
+            var fm = System.Text.RegularExpressions.Regex.Match(all,
+                @"([^\\/:;'\r\n\x00]*" + ext.Replace(".", "\\.") + @")(?=$|[;'\r\n\x00])",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            if (fm.Success) { fileName = fm.Groups[1].Value; break; }
+        }
+        var wm = System.Text.RegularExpressions.Regex.Match(all, @"[A-Za-z]:\\[^\r\n;'\x00]*", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        if (wm.Success) workDir = wm.Value.TrimEnd('\\', '/');
+        if (fileName != null && workDir != null)
+        {
+            // 若文件名其实是相对路径（含 ..），取末段文件名
+            string leaf = fileName.Replace('/', '\\').Split('\\').Last();
+            if (leaf.IndexOf('.') > 0) return workDir + "\\" + leaf;
+        }
+        return null;
     }
 
     private static (string[] ports, string def) ListPorts()
