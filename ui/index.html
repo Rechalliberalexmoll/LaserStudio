@@ -1985,7 +1985,8 @@ const TEXT_W = {
   mode: "solid",
   align: "left",
   weight: "Regular",
-  font: null,          // 当前字重的 LSFont（或 null = 描摹模式）
+  family: "misans",    // 当前字体族 id
+  font: null,          // 当前字体的 LSFont（或 null = 描摹模式）
   fontSrc: "",         // "ttf" | "trace"
   polys: [],
   widthMm: 0,
@@ -2002,19 +2003,55 @@ const MISANS_WEIGHTS = [
   { id: "Bold",       label: "粗 Bold",         file: "MiSans-Bold.ttf",       css: '"MiSans",sans-serif',                     w: 700 },
   { id: "Heavy",      label: "黑 Heavy",        file: "MiSans-Heavy.ttf",      css: '"MiSans Heavy","MiSans",sans-serif',      w: 900 },
 ];
+// 两档字重（打包书法字体 / 系统描摹字体共用）
+const BASIC_WEIGHTS = [
+  { id: "Regular", label: "常规", w: 400, def: true },
+  { id: "Bold",    label: "粗体", w: 700 },
+];
+// 字体族：ttf=打包真矢量（优先），css=系统字体描摹兜底
+const FONT_FAMILIES = [
+  { id: "misans",  label: "MiSans（现代黑体）", kind: "misans",
+    weights: MISANS_WEIGHTS },
+  { id: "lishu",   label: "隶书 · 阿里妈妈刀隶体", kind: "ttf",
+    file: "Lishu-DaoLi.ttf", css: '"LiSu","STLiti","阿里妈妈刀隶体",serif', weights: BASIC_WEIGHTS },
+  { id: "dakai",   label: "楷书 · 东方大楷", kind: "ttf",
+    file: "Kai-DongfangDakai.ttf", css: '"KaiTi","STKaiti","楷体",serif', weights: BASIC_WEIGHTS },
+  { id: "kaiti",   label: "楷体（系统）", kind: "sys", css: '"KaiTi","STKaiti","楷体",serif', weights: BASIC_WEIGHTS },
+  { id: "songti",  label: "宋体（系统）", kind: "sys", css: '"SimSun","NSimSun","宋体",serif', weights: BASIC_WEIGHTS },
+  { id: "fangsong",label: "仿宋（系统）", kind: "sys", css: '"FangSong","仿宋",serif', weights: BASIC_WEIGHTS },
+  { id: "heiti",   label: "黑体（系统）", kind: "sys", css: '"SimHei","黑体",sans-serif', weights: BASIC_WEIGHTS },
+  { id: "yahei",   label: "微软雅黑（系统）", kind: "sys", css: '"Microsoft YaHei","微软雅黑",sans-serif', weights: BASIC_WEIGHTS },
+  { id: "dengxian",label: "等线（系统）", kind: "sys", css: '"DengXian","等线",sans-serif', weights: BASIC_WEIGHTS },
+];
 const _fontCache = Object.create(null);
 
-async function loadMisansFont(weightId){
-  if (weightId in _fontCache) return _fontCache[weightId];
-  const spec = MISANS_WEIGHTS.find(w => w.id === weightId) || MISANS_WEIGHTS.find(w => w.def);
-  if (typeof LSFont === "undefined") { _fontCache[weightId] = null; return null; }
-  const bases = ["fonts/", "./fonts/", "ui/fonts/", "../ui/fonts/"];
-  let font = null;
-  for (const b of bases){
-    try { font = await LSFont.load(b + spec.file); break; } catch (e) { /* next */ }
+function currentFamily(){
+  return FONT_FAMILIES.find(f => f.id === TEXT_W.family) || FONT_FAMILIES[0];
+}
+function currentWeightSpec(){
+  const fam = currentFamily();
+  return fam.weights.find(w => w.id === TEXT_W.weight) || fam.weights.find(w => w.def) || fam.weights[0];
+}
+// 统一字体加载：misans/ttf 走打包 TTF 真矢量；sys 返回 null 走系统描摹
+async function loadTextFont(familyId, weightId){
+  const key = familyId + ":" + weightId;
+  if (key in _fontCache) return _fontCache[key];
+  const fam = FONT_FAMILIES.find(f => f.id === familyId) || FONT_FAMILIES[0];
+  let file = null;
+  if (fam.kind === "misans"){
+    const spec = fam.weights.find(w => w.id === weightId) || fam.weights.find(w => w.def);
+    file = spec.file;
+  } else if (fam.kind === "ttf"){
+    file = fam.file;
   }
-  // 不借用其他字重的字形，缺文件就走系统字体描摹，保证字重正确
-  _fontCache[weightId] = font;
+  let font = null;
+  if (file && typeof LSFont !== "undefined"){
+    const bases = ["fonts/", "./fonts/", "ui/fonts/", "../ui/fonts/"];
+    for (const b of bases){
+      try { font = await LSFont.load(b + file); break; } catch (e) { /* next */ }
+    }
+  }
+  _fontCache[key] = font;   // null = 该字体走系统描摹
   return font;
 }
 
@@ -2072,13 +2109,14 @@ async function computeTextPolys(){
   const letterSpacingMm = +$("textTrack").value || 0;
   const lineHeightMm = sizeMm * clamp(+$("textLead").value || 1.35, 0.8, 2.4);
   const align = TEXT_W.align;
-  const spec = MISANS_WEIGHTS.find(w => w.id === TEXT_W.weight) || MISANS_WEIGHTS.find(w => w.def);
+  const fam = currentFamily();
+  const spec = currentWeightSpec();
   if (!text.trim()){
     TEXT_W.polys = []; TEXT_W.widthMm = 0; TEXT_W.heightMm = 0;
     TEXT_W.font = null; TEXT_W.fontSrc = "";
     return;
   }
-  const font = await loadMisansFont(TEXT_W.weight);
+  const font = await loadTextFont(TEXT_W.family, TEXT_W.weight);
   TEXT_W.font = font;
   if (font && font.layout){
     const r = font.layout(text, { sizeMm, letterSpacingMm, lineHeightMm, align });
@@ -2087,9 +2125,11 @@ async function computeTextPolys(){
     TEXT_W.heightMm = r.heightMm;
     TEXT_W.fontSrc = "ttf";
   } else {
+    // 系统字体描摹：优先用字体族 css，MiSans 字重族用字重自己的 css
+    const css = fam.css || spec.css || '"MiSans",sans-serif';
     const r = textPolysFromTrace(text, {
       sizeMm, letterSpacingMm, lineHeightMm, align,
-      css: spec.css, weight: spec.w,
+      css, weight: spec.w || 400,
     });
     TEXT_W.polys = r.polys;
     TEXT_W.widthMm = r.widthMm;
@@ -2160,14 +2200,16 @@ function drawTextPreview(){
 function updateTextStat(){
   const n = (TEXT_W.polys || []).length;
   const pts = (TEXT_W.polys || []).reduce((a, p) => a + p.length, 0);
-  const src = TEXT_W.fontSrc === "ttf" ? "MiSans 矢量轮廓" : TEXT_W.fontSrc === "trace" ? "系统字体描摹" : "–";
+  const fam = currentFamily();
+  const spec = currentWeightSpec();
+  const src = TEXT_W.fontSrc === "ttf" ? "矢量轮廓" : TEXT_W.fontSrc === "trace" ? "系统描摹" : "–";
   $("textStat").textContent = n ? `${n} 条轮廓 · ${pts} 点 · ${src}` : "等待输入…";
-  $("textFontTag").textContent = TEXT_W.fontSrc === "ttf"
-    ? `MiSans · ${(MISANS_WEIGHTS.find(w => w.id === TEXT_W.weight) || {}).label || TEXT_W.weight}`
-    : `MiSans · ${(MISANS_WEIGHTS.find(w => w.id === TEXT_W.weight) || {}).label || TEXT_W.weight} · 描摹`;
+  $("textFontTag").textContent = `${fam.label}${fam.kind === "misans" ? " · " + (spec.label || TEXT_W.weight) : ""}${TEXT_W.fontSrc === "trace" ? " · 描摹" : ""}`;
   $("textHint").textContent = TEXT_W.fontSrc === "ttf"
     ? "已从字体文件提取真矢量轮廓，曲线与设备走刀一致"
-    : "未找到 fonts/ 下的 MiSans 字体文件，当前用系统字体高精度描摹（Windows 装有 MiSans 时效果一致）";
+    : fam.kind === "sys"
+      ? "系统字体高精度描摹：字形取决于本机是否安装该字体，未安装会回退到默认字体"
+      : "未找到打包字体文件，当前用系统字体高精度描摹兜底";
 }
 
 function scheduleTextRecompute(){
@@ -2216,20 +2258,34 @@ function bindTextWorkbench(){
   $("textApply").onclick = applyTextToLayer;
   $("textModal").onclick = e => { if (e.target === $("textModal")) $("textModal").classList.remove("show"); };
 
-  // 字重下拉
-  const wsel = $("textWeight");
-  wsel.innerHTML = MISANS_WEIGHTS.map(w =>
-    `<option value="${w.id}"${w.def ? " selected" : ""}>${w.label}</option>`).join("");
+  // 字族下拉
   const fsel = $("textFamily");
-  fsel.innerHTML = `<option value="misans" selected>MiSans（默认）</option>`;
-  fsel.disabled = true;
-  fsel.title = "当前版本内置 MiSans 字族";
+  fsel.innerHTML = FONT_FAMILIES.map(f =>
+    `<option value="${f.id}"${f.id === "misans" ? " selected" : ""}>${f.label}</option>`).join("");
+  // 字重下拉（随字族联动）
+  const wsel = $("textWeight");
+  const paintWeights = (sel) => {
+    const fam = FONT_FAMILIES.find(f => f.id === sel) || FONT_FAMILIES[0];
+    wsel.innerHTML = fam.weights.map(w =>
+      `<option value="${w.id}"${w.def ? " selected" : ""}>${w.label}</option>`).join("");
+    TEXT_W.weight = (fam.weights.find(w => w.id === TEXT_W.weight) ? TEXT_W.weight
+      : (fam.weights.find(w => w.def) || fam.weights[0]).id);
+  };
+  paintWeights("misans");
 
+  fsel.onchange = () => {
+    TEXT_W.family = fsel.value;
+    paintWeights(TEXT_W.family);
+    scheduleTextRecompute();
+  };
   wsel.onchange = () => {
     TEXT_W.weight = wsel.value;
-    // 预取相邻字重，切换更跟手
-    const idx = MISANS_WEIGHTS.findIndex(w => w.id === TEXT_W.weight);
-    [MISANS_WEIGHTS[idx - 1], MISANS_WEIGHTS[idx + 1]].forEach(w => { if (w) loadMisansFont(w.id); });
+    // 预取相邻字重（仅 MiSans 有多字重），切换更跟手
+    const fam = currentFamily();
+    if (fam.kind === "misans"){
+      const idx = fam.weights.findIndex(w => w.id === TEXT_W.weight);
+      [fam.weights[idx - 1], fam.weights[idx + 1]].forEach(w => { if (w) loadTextFont(fam.id, w.id); });
+    }
     scheduleTextRecompute();
   };
   $("textInput").addEventListener("input", scheduleTextRecompute);
@@ -2260,8 +2316,8 @@ function bindTextWorkbench(){
     drawTextPreview();
   });
 
-  // 打开时预热常用字重
-  setTimeout(() => { loadMisansFont("Regular"); loadMisansFont("Bold"); }, 200);
+  // 打开时预热默认字体
+  setTimeout(() => { loadTextFont("misans", "Regular"); }, 200);
 }
 
 // ── DXF ──────────────────────────────────────────────────────────────
