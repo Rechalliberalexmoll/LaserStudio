@@ -819,6 +819,7 @@ const S = {
   timing: null,   // 雕刻用时估算：{ t0, samples, remainMs, lastPct, pausedAt, pauseMs }
   notifyOn: true, // 雕刻完成提醒开关
   _wasEngraving: false, _peakPct: 0, _userAborted: false,  // 完成边沿检测
+  _jobPendingDone: false,  // 任务已下发、等待设备雕刻完成（不依赖雕刻位边沿）
 };
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
@@ -948,6 +949,7 @@ function onHostMessage(m){
       break;
     case "jobDone":
       S.job.sending = false; S.job.phase = "done"; S.job.percent = 100;
+      S._jobPendingDone = true;   // 等设备真正雕完再报完成（固件进度最多报99，不能靠它）
       updateJobUI();
       updateConnUI("雕刻任务已下发");
       break;
@@ -1018,11 +1020,14 @@ function applyStatus(st){
   $("roState").textContent = label;
   // progress
   const pct = clamp(engraving || S.previewing ? (p.progress||0) : (p.progress||0), 0, 100);
-  $("progBar").style.width = pct + "%";
-  $("progPct").textContent = pct + "%";
-  $("progLabel").textContent = engraving ? "雕刻进度" : (S.previewing ? "预览进度（状态帧 [15]）" : "进度");
-  updateJobEta(engraving, paused, pct);
   detectJobDone(engraving, pct);
+  // 固件进度字节最多报到 99（下发进度语义），雕刻完成后若设备不再忙，显式补成 100%。
+  const doneNow = !engraving && !S.previewing && !S._jobPendingDone && S.job.phase === "done" && pct >= 95;
+  const shown = doneNow ? 100 : pct;
+  $("progBar").style.width = shown + "%";
+  $("progPct").textContent = shown + "%";
+  $("progLabel").textContent = doneNow ? "雕刻完成" : engraving ? "雕刻进度" : (S.previewing ? "预览进度（状态帧 [15]）" : "进度");
+  updateJobEta(engraving, paused, pct);
   // trail（轨迹默认关闭；开启时才记录）
   if (S.showTrail) {
     const last = S.trail[S.trail.length-1];
@@ -1127,15 +1132,27 @@ function fireJobDone(pct){
 function detectJobDone(engraving, pct){
   if (engraving){
     S._wasEngraving = true;
+    S._idleFramesAfterJob = 0;
     if (pct > S._peakPct) S._peakPct = pct;
     return;
   }
-  if (S._wasEngraving){
-    // 雕刻位消失 = 任务结束。用户主动中止时 _userAborted=true，不报完成；
-    // 否则一律视为正常完成——不依赖进度字节（进度上报可能不准）。
-    if (!S._userAborted) fireJobDone(S._peakPct);
-    S._wasEngraving = false; S._peakPct = 0; S._userAborted = false;
+  // 只有"任务确实下发过"才判完成，避免开机空闲时误报。
+  // 固件进度字节最多报 99、雕刻位边沿也可能被轮询漏掉，所以两条判据合并：
+  //   1) 见过雕刻位 → 它消失即完成（最快）
+  //   2) 没见过雕刻位 → 连续 12 帧空闲（≈0.8s）也算完成
+  // 用 _jobPendingDone 保证只报一次。
+  if (S._jobPendingDone){
+    if (S._userAborted){
+      S._jobPendingDone = false;   // 用户中止：不报完成，清掉等待标记
+    } else {
+      S._idleFramesAfterJob = (S._idleFramesAfterJob || 0) + 1;
+      if (S._wasEngraving || S._idleFramesAfterJob >= 12){
+        S._jobPendingDone = false;
+        fireJobDone(S._peakPct || 100);
+      }
+    }
   }
+  S._wasEngraving = false; S._peakPct = 0; S._userAborted = false;
 }
 
 function updateDeviceInfo(){
@@ -3388,7 +3405,7 @@ function confirmRepeat(){
 function resetJobStateOnDisconnect(){
   S.job = { sending: false, phase: "", percent: 0, packet: 0, total: 0 };
   S.jobPaused = false; S.engraving = false; S.previewing = false;
-  S.timing = null; S._wasEngraving = false; S._peakPct = 0; S._userAborted = false;
+  S.timing = null; S._wasEngraving = false; S._peakPct = 0; S._userAborted = false; S._jobPendingDone = false;
   if (S._pendingJob) S._pendingJob = null;
   updateJobUI();
   try { render(); } catch(e){}
@@ -3423,7 +3440,7 @@ function dispatchJob(job){
   S.job = { sending: true, phase: "erasing", percent: 0, packet: 0, total: 0 };
   S.jobPaused = false;         // 新任务开始：清掉旧任务的暂停态（宿主会先中止旧任务）
   S.timing = null;             // 新任务：重置用时估算
-  S._wasEngraving = false; S._peakPct = 0;  // 新任务：重置完成检测
+  S._wasEngraving = false; S._peakPct = 0; S._jobPendingDone = false;  // 新任务：重置完成检测
   updateJobUI();
   if (S.host){
     hostSend({ cmd: "startJob", mode: "raster", raster: job.raster, w: job.w, h: job.h,
