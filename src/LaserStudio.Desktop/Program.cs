@@ -57,7 +57,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text = "LaserStudio · 激光雕刻机";
+        Text = "LaserStudio v1.1.0 · 激光雕刻机";
         try
         {
             var ico = Path.Combine(AppContext.BaseDirectory, "LaserStudio.ico");
