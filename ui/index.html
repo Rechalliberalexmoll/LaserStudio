@@ -240,8 +240,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none; width:15px; height:15px
 .done-body h4{margin:1px 0 5px; font-size:15px; color:var(--ok-txt); font-weight:700; letter-spacing:.02em}
 .done-body p{margin:0; font-size:12px; color:var(--muted); line-height:1.6}
 .done-body p b{color:var(--cy2); font-weight:600}
-.done-close{flex:none; border:0; background:transparent; color:var(--dim); font-size:18px; cursor:pointer; line-height:1; padding:2px 4px}
-.done-close:hover{color:var(--txt)}
+.done-toast{cursor:pointer}
 @media(max-width:640px){ .done-toast{top:60px; right:12px; left:12px; width:auto} }
 .dro{display:grid; grid-template-columns:1fr 1fr; gap:8px}
 .dro .box{background:var(--inset); border:1px solid var(--line); border-radius:12px; padding:10px 12px; min-width:0}
@@ -3540,10 +3539,6 @@ document.addEventListener("paste", e => {
   };
   if (IS_ANDROID) hostSend({ cmd: "setNotify", on: S.notifyOn });
 })();
-$("doneClose") && ($("doneClose").onclick = () => {
-  const el = $("doneToast"); el.classList.remove("show", "out"); clearTimeout(doneToastTimer);
-});
-
 // ── 激光头移动轨迹开关（默认关闭，记忆上次选择） ──
 (function initTrail(){
   try { S.showTrail = localStorage.getItem("laserstudio.trail") === "1"; } catch(e){}
@@ -4225,13 +4220,18 @@ bindTextWorkbench();
 </script>
 
 <!-- 雕刻完成通知卡片 -->
-<div class="done-toast" id="doneToast">
+<div class="done-toast" id="doneToast" title="点击关闭">
   <div class="done-ico"><svg viewBox="0 0 24 24"><path d="M4 12l6 6L20 7"/></svg></div>
   <div class="done-body">
     <h4>雕刻完成</h4>
     <p id="doneDetail">任务已结束</p>
   </div>
-  <button class="done-close" id="doneClose" title="关闭">×</button>
 </div>
+<script>
+// 卡片在 script 之后，绑定放在这里；点击卡片任意处关闭（无关闭按钮）
+$("doneToast") && ($("doneToast").onclick = () => {
+  const el = $("doneToast"); el.classList.remove("show", "out"); clearTimeout(doneToastTimer);
+});
+</script>
 </body>
 </html>
