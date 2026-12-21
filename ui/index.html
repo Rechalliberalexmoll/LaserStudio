@@ -820,6 +820,8 @@ const S = {
   notifyOn: true, // 雕刻完成提醒开关
   _wasEngraving: false, _peakPct: 0, _userAborted: false,  // 完成边沿检测
   _jobPendingDone: false,  // 任务已下发、等待设备雕刻完成（不依赖雕刻位边沿）
+  _centerSince: 0,         // 设备停在中心点的起始时间（完成判据，F5 刷新后仍生效）
+  _centerDoneFired: false, // 本次中心点判据已弹过完成提醒
 };
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
@@ -1021,6 +1023,12 @@ function applyStatus(st){
   // progress
   const pct = clamp(engraving || S.previewing ? (p.progress||0) : (p.progress||0), 0, 100);
   detectJobDone(engraving, pct);
+  // 中心点判据：设备回中心静止 5 秒（F5 刷新后依然有效，不依赖内存任务状态）
+  const centerDone = checkCenterDone(engraving, paused, xmm, ymm, pct);
+  if (centerDone){
+    if (S.job.phase !== "done"){ S.job.phase = "done"; S.job.percent = 100; }
+    fireJobDone(S._peakPct || 100);
+  }
   // 固件进度字节最多报到 99（下发进度语义），雕刻完成后若设备不再忙，显式补成 100%。
   const doneNow = !engraving && !S.previewing && !S._jobPendingDone && S.job.phase === "done" && pct >= 95;
   const shown = doneNow ? 100 : pct;
@@ -1119,6 +1127,13 @@ function showDoneToast(detail){
 }
 function fireJobDone(pct){
   if (!S.notifyOn) return;
+  // 去重：同一轮完成提醒只弹一次（中心点判据与边沿判据可能同时命中；F5 刷新后仍不重复）
+  const nowMs = Date.now();
+  let lastAt = S._lastDoneAt || 0;
+  try { lastAt = Math.max(lastAt, +(localStorage.getItem("laserstudio.doneAt") || 0)); } catch(e){}
+  if (lastAt && nowMs - lastAt < 15000) return;
+  S._lastDoneAt = nowMs;
+  try { localStorage.setItem("laserstudio.doneAt", String(nowMs)); } catch(e){}
   const used = (S.timing && S.timing.samples && S.timing.samples.length)
     ? S.timing.samples[S.timing.samples.length-1].t - S.timing.t0 - S.timing.pauseMs : NaN;
   const usedTxt = isFinite(used) && used > 0 ? `用时 <b>${fmtEta(used)}</b>` : "任务已结束";
@@ -1129,6 +1144,28 @@ function fireJobDone(pct){
     hostSend({ cmd: "notifyDone", title: "雕刻完成", text: `${name} · ${isFinite(used) ? fmtEta(used) : "已完成"}` });
   }
 }
+// 中心点停留判据：设备回到工作区中心（w/2,h/2，默认 40×38mm）并静止超过 5 秒 = 雕刻完成。
+// 这是设备物理行为，不依赖固件进度字节（最多报99）也不依赖"雕刻位边沿"（可能被轮询漏掉或F5刷新清空）。
+function checkCenterDone(engraving, paused, xmm, ymm, pct){
+  const d = S.device, cx = d.w/2, cy = d.h/2;
+  const nearCenter = Math.abs(xmm - cx) <= 2.5 && Math.abs(ymm - cy) <= 2.5;
+  const now = Date.now();
+  // "任务下发过"优先取状态帧自身的信号（进度字节残留 99——F5 刷新后依然推送），
+  // 再结合内存标记。这样刷新后即使内存清零，仍能靠"进度高位 + 回中心静止"判定完成。
+  const hadJob = S._jobPendingDone || S._peakPct >= 90 || S._wasEngraving
+                 || S.job.phase === "done" || pct >= 90;
+  if (!nearCenter || engraving || paused || !hadJob){
+    S._centerSince = 0;   // 离开中心/仍在雕刻 → 重新计时
+    return false;
+  }
+  if (!S._centerSince) S._centerSince = now;
+  if (now - S._centerSince < 5000) return false;   // 停留不足 5 秒
+  if (S._centerDoneFired) return false;
+  S._centerDoneFired = true;
+  S._jobPendingDone = false;
+  return true;   // 判定完成，由调用方 fireJobDone
+}
+
 function detectJobDone(engraving, pct){
   if (engraving){
     S._wasEngraving = true;
