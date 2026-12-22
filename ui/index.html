@@ -1125,6 +1125,9 @@ function showDoneToast(detail){
   }, 7000);
 }
 function fireJobDone(pct){
+  // 右上角状态：下发完成时的"雕刻任务已下发"改为"雕刻已完成"。
+  // 放在开关检查之前——即使关掉完成提醒，状态文案也要正确更新。
+  if (S.connected) updateConnUI("雕刻已完成");
   if (!S.notifyOn) return;
   // 去重：同一轮完成提醒只弹一次（中心点判据与边沿判据可能同时命中；F5 刷新后仍不重复）
   const nowMs = Date.now();
